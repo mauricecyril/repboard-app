@@ -1,5 +1,7 @@
 # Developer guide
 
+This project was made with AI-assisted coding. It is unsupported, has no warranty, and you use it at your own risk. See the [disclaimer](../DISCLAIMER.md).
+
 ## Run it
 
 ```sh

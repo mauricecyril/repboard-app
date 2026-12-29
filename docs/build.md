@@ -1,5 +1,7 @@
 # Build from source
 
+This project was made with AI-assisted coding. It is unsupported, has no warranty, and you use it at your own risk. See the [disclaimer](../DISCLAIMER.md).
+
 Everything in Repboard can be built from this repository with free tools. You use your own signing key, so your builds are separate from anyone else's.
 
 | Target | Build it on | Tools |

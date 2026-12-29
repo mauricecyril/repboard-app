@@ -1,5 +1,8 @@
 # Repboard
 
+> [!WARNING]
+> **Use at your own risk.** This project was made with AI-assisted coding. It is **unsupported** and comes with **no warranty** of any kind. It is not medical advice. Read the [disclaimer](DISCLAIMER.md) before you use it or build on it.
+
 A workout app for phones, tablets, Google TV, Chromecast, Roku, Windows, Mac and Linux. An animated 3D coach shows every move while full-screen colors, a countdown, a rep bar and a buzzer run the class. Everyone in the room can see their heart rate.
 
 | On the TV, with heart rates | Rest and what's next |
