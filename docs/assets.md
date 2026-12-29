@@ -17,7 +17,7 @@ The project itself is under [GPL 3 with an additional permission](../LICENSE-EXC
 | Roku sounds and rings | `roku/sounds`, `roku/images` | Made for this project | GPL 3, this project |
 | Icons | `src/ui/icons.tsx`, `public/icon.png` | Drawn for this project | GPL 3, this project |
 
-Main libraries: [three.js](https://threejs.org), [Preact](https://preactjs.com), [Vite](https://vite.dev), [Electron](https://www.electronjs.org) (all MIT), [Java-WebSocket](https://github.com/TooTallNate/Java-WebSocket) (MIT), AndroidX and the Google Cast SDK. PowerBlock, Marcy, Spotify and other names belong to their owners and only describe what the app works with.
+Main libraries: [three.js](https://threejs.org), [Preact](https://preactjs.com), [Vite](https://vite.dev), [Electron](https://www.electronjs.org) (all MIT), [Java-WebSocket](https://github.com/TooTallNate/Java-WebSocket) (MIT), AndroidX and the Google Cast SDK. Bowflex, NÜOBELL, Marcy, Spotify and other names belong to their owners and only describe what the app works with.
 
 ## Make them again
 

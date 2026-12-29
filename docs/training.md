@@ -10,7 +10,7 @@ Where the numbers behind workouts, plans and suggestions come from.
 - [ACSM position stand on progression, 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/): add 2 to 10 percent when you beat the target reps by one or two in two sessions running. Home weights come in fixed steps, so Repboard adds reps first when the next step is bigger.
 - [Garthe and colleagues, 2011](https://pubmed.ncbi.nlm.nih.gov/21558571/): losing about 0.7 percent of body weight a week kept more muscle than losing 1.4 percent.
 - [Marcy home gyms](https://marcypro.com/home-gyms/stack-home-gyms): stack weights. The page does not give plate sizes, so 10 lb steps are assumed and can be changed.
-- [PowerBlock's model comparison](https://powerblock.com/compare-models): the weight steps for each model.
+- [Block dumbbell model comparison](https://powerblock.com/compare-models), from the maker: the weight steps for each model.
 
 - [Wilk and colleagues, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8310485/): muscle grows across a wide range of tempos, and a slower lowering phase with a quicker lift is a sound default. Slower reps mean less weight.
 - [Schoenfeld and colleagues, 2015](https://doi.org/10.1007/s40279-015-0304-0): reps from about half a second to 8 seconds build similar muscle. Slower than 10 seconds seems to do worse.

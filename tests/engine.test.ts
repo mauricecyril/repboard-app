@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BY_ID, EXERCISES, nameOf, type Seat } from '../src/data/exercises.ts';
 import { AUTO, FORMATS, generate, PARTS, swapExercise, type Part, type Area, type Focus, type Request } from '../src/engine/generate.ts';
-import { allWeights, chooseWeight, inUse, loads, MODELS, newSet, setsFor, step, withModel, type GearSet, type Level, type SetKind } from '../src/engine/weights.ts';
+import { allWeights, chooseWeight, inUse, loads, MODELS, newSet, setName, setsFor, step, withModel, type GearSet, type Level, type SetKind } from '../src/engine/weights.ts';
 import { Player, repView, setOf } from '../src/engine/player.ts';
 import { fromIso, planDays, planWorkout, weeklySets } from '../src/engine/plan.ts';
 import { readToTv } from '../src/tv/protocol.ts';
@@ -83,7 +83,7 @@ describe('generator', () => {
   });
 });
 describe('weights', () => {
-  it('lists every PowerBlock model with its published steps', () => {
+  it('lists every block dumbbell model with its published steps', () => {
     const w = (id: string, max = 999, kind: SetKind = 'powerblock') => allWeights({ ...withModel(newSet(kind), id), max });
     expect(w('sport24')).toEqual([3, 6, 9, 12, 15, 18, 21, 24]); expect(w('pro50')).toHaveLength(19);
     expect(w('elite90')).toEqual([5, 7.5, 10, 15, 17.5, 20, 25, 27.5, 30, 35, 37.5, 40, 45, 47.5, 50, 55, 57.5, 60, 65, 67.5, 70, 75, 77.5, 80, 85, 87.5, 90]);
@@ -92,6 +92,15 @@ describe('weights', () => {
     expect(w('sportexp', 50).pop()).toBe(50); expect(w('pbk62', 999, 'pbkettle')).toEqual([35, 44, 53, 62]);
     expect(MODELS.filter((m) => m.kind === 'powerblock')).toHaveLength(17);
     for (const m of MODELS) for (const c of m.caps ?? []) expect(m.weights, m.name).toContain(c);
+  });
+  it('lets people describe their own adjustable dumbbells', () => {
+    const own = newSet('adjustable'), curl = BY_ID['curl'];
+    expect(allWeights(own)).toEqual([5, 10, 15, 20, 25, 30, 35, 40, 45, 50]); expect(setName(own)).toBe('Adjustable dumbbells'); expect(setName({ ...own, name: 'Garage pair' })).toBe('Garage pair');
+    const list: GearSet = { ...own, by: 'list', list: [24, 4, 8, 14] }; expect(allWeights(list)).toEqual([4, 8, 14, 24]); expect(chooseWeight(curl, [list], 2, 1, { v: 15, u: 'lb' })).toMatchObject({ weight: 14, tool: 'db' });
+    const plates: GearSet = { ...own, by: 'plates', min: 5, list: [10, 5, 2.5] }; expect(allWeights(plates)).toEqual([5, 10, 15, 20, 25, 30, 35, 40]);
+    expect(chooseWeight(curl, [plates], 2, 1, { v: 30, u: 'lb' })).toMatchObject({ weight: 30, plates: '10 + 2.5 lb each side' }); expect(chooseWeight(curl, [plates], 2, 1, { v: 5, u: 'lb' })!.plates).toBe('Empty handle');
+    // A known model ignores what was typed before it was picked.
+    expect(allWeights(withModel(list, 'bf1090'))[0]).toBe(10);
   });
   it('never suggests a removed weight, and steps between owned ones', () => {
     const w = [{ ...PB, removed: [35] }], g = BY_ID['goblet-squat'], lb = (v: number) => ({ v, u: 'lb' as const });

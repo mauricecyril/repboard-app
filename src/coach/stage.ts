@@ -236,7 +236,7 @@ function holding(e: Exercise, weighted: boolean) {
   if (e.rig === 'mach') return ['over', 'row', 'dip', 'abs', 'sled', 'glute'].includes(e.station!) || e.station === 'calf' ? 1 : 0; if (e.rig === 'cable') return e.back && e.on === 'L' ? 0 : 1; if (e.rig === 'tread') return 0.4;
   return e.rig && ['smith', 'rower', 'ellip', 'stairs', 'airbike', 'bag', 'jab', 'dend', 'speed', 'bar', 'dips', 'rope', 'wheel', 'bike', 'rack', 'land', 'hack', 'belt'].includes(e.rig) ? 1 : 0;
 }
-/** A hex dumbbell, a selectorised PowerBlock or a kettlebell. */
+/** A hex dumbbell, an adjustable block dumbbell or a kettlebell. */
 function makeBell(tool: Tool) {
   const blocks = tool === 'pb';
   const g = new Group(), dark = new MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.55 }), steel = new MeshStandardMaterial({ color: 0xd4d7db, roughness: 0.35, metalness: 0.35 });

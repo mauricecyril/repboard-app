@@ -40,7 +40,7 @@ A summary of every feature. Each heading links to its guide.
 
 ## [Equipment](equipment.md)
 
-- Every PowerBlock model and stage, adjustable and fixed dumbbells, kettlebells, barbells with your own plates, and weight-stack home gyms such as Marcy. Pounds or kilograms.
+- Adjustable block dumbbells by model and stage, any other adjustable dumbbells by steps, exact weights or plates, fixed dumbbells, kettlebells, barbells with your own plates, and weight-stack home gyms such as Marcy. Pounds or kilograms.
 - Power rack, half rack, squat stands, floor pivot, belt squat, hack squat, reverse hyper and back extension bench.
 - Commercial gym machines: cables, leg press, Smith machine and 13 more stations. Cardio machines: bike, rower, treadmill, elliptical, stair climber and air bike. Boxing: heavy, free-standing, jab, double-end and speed bags, with or without kicks.
 - Bench, chair, stool, pull-up bar, dip bars, rings, suspension trainer, skipping rope, ab wheel, inflatable ball, half-ball balance trainer, step platform, long resistance bands and short loop bands.

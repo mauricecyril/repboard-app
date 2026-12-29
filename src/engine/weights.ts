@@ -2,15 +2,21 @@ import type { Exercise, Seat, Station } from '../data/exercises.ts';
 
 export type Unit = 'lb' | 'kg';
 export type Level = 1 | 2 | 3;
-/** What the coach holds. */
+/** What the coach holds: a block dumbbell, a round or hex dumbbell, a kettlebell and so on. */
 export type Tool = 'pb' | 'db' | 'kb' | 'stack' | 'rings' | 'bb' | 'plates' | 'stand';
+/** These ids are in people's saved settings and backups, so they stay as they are. 'powerblock' and 'pbkettle' are the adjustable block dumbbells and kettlebells. */
 export type SetKind = 'powerblock' | 'adjustable' | 'dumbbells' | 'pbkettle' | 'adjkettle' | 'kettlebells' | 'machine' | 'club' | 'barbell';
 /** One thing on the user's rack. They can own any number of them. */
+export type By = 'steps' | 'list' | 'plates';
 export interface GearSet {
   id: string; kind: SetKind; model: string; unit: Unit; min: number; max: number; step: number;
   /** Weights taken out by hand, for example a setting the user does not have. */
   removed: number[];
-  /** Fixed weights the user owns. For a barbell, one entry for each pair of plates, and `min` is the bar. */
+  /** For adjustable weights the user sets up: even steps from `min` to `max`, the exact settings in `list`, or a handle of `min` with the plates in `list`. Steps when left out. */
+  by?: By;
+  /** What the user calls it. */
+  name?: string;
+  /** Fixed weights the user owns. For a barbell or plate-loaded dumbbells, one entry for each pair of plates, and `min` is the bar. */
   list: number[];
   /** Two of each, so moves that need one in each hand are possible. */
   pair: boolean; on: boolean;
@@ -58,7 +64,7 @@ const PINS = [...range(2.5, 10, 2.5), ...range(15, 200, 5)], STACK = range(10, 3
 
 export interface Model { id: string; kind: SetKind; name: string; group: string; weights: number[]; caps?: number[]; pair?: boolean; stations?: Station[] }
 /**
- * Pounds in each hand. PowerBlock's current and commercial models come from powerblock.com, retired ones from
+ * Pounds in each hand. Current and commercial block models come from the maker's site (powerblock.com), retired ones from
  * retailer listings, Bowflex and NÜOBELL from published reviews and Rogue (all checked December 2026).
  * Listings for the Sport 9.0 and U-90 stop at 50 lb, so their expansion steps follow the EXP pattern.
  */
@@ -83,11 +89,11 @@ export const MODELS: Model[] = [
   { id: 'pbk20', kind: 'pbkettle', name: 'Sport 10-20', group: '', weights: [10, 15, 20] },
   { id: 'pbk35', kind: 'pbkettle', name: 'Pro 18-35', group: '', weights: [18, 22, 26, 35] },
   { id: 'pbk62', kind: 'pbkettle', name: 'Pro 35-62', group: '', weights: [35, 44, 53, 62] },
-  { id: 'custom', kind: 'adjustable', name: 'Set my own range', group: '', weights: [] },
+  { id: 'custom', kind: 'adjustable', name: 'Set up my own', group: '', weights: [] },
   { id: 'bf552', kind: 'adjustable', name: 'Bowflex 552', group: '', weights: [...range(5, 25, 2.5), 30, 35, 40, 45, 50, 52.5] },
   { id: 'bf1090', kind: 'adjustable', name: 'Bowflex 1090', group: '', weights: range(10, 90, 5) },
   { id: 'nuo80', kind: 'adjustable', name: 'NÜOBELL 80', group: '', weights: range(5, 80, 5) },
-  { id: 'custom', kind: 'adjkettle', name: 'Set my own range', group: '', weights: [] },
+  { id: 'custom', kind: 'adjkettle', name: 'Set up my own', group: '', weights: [] },
   { id: 'custom', kind: 'machine', name: 'Any home gym', group: '', weights: [] },
   ...([['mwm990', 'MWM-990', 150], ['mwm988', 'MWM-988', 150], ['mwm989', 'MWM-989', 150], ['mwm4965', 'MWM-4965', 150], ['mwm8178', 'MWM-8178', 150], ['mwm8147', 'MWM-8147', 150], ['mkm81010', 'Club MKM-81010', 200], ['mkm81030', 'MKM-81030', 100]] as const).map(([id, n, max]): Model => ({ id, kind: 'machine', name: `Marcy ${n}`, group: '', weights: range(10, max, 10) })),
   // Stacks differ from gym to gym, so these are common ranges that the user can trim or replace.
@@ -98,19 +104,22 @@ export const MODELS: Model[] = [
   { id: 'bf840', kind: 'adjkettle', name: 'Bowflex 840', group: '', weights: [8, 12, 20, 25, 35, 40] },
 ];
 export const KINDS: Record<SetKind, { name: string; blurb: string; tool: Tool }> = {
-  powerblock: { name: 'PowerBlock dumbbells', blurb: 'Every home, commercial and older model', tool: 'pb' },
-  pbkettle: { name: 'PowerBlock kettlebell', blurb: 'Adjustable, 10 to 62 lb', tool: 'kb' },
-  adjustable: { name: 'Adjustable dumbbells', blurb: 'Dial, pin or plate loaded', tool: 'db' },
+  powerblock: { name: 'Adjustable Block Dumbbells', blurb: 'Every home, commercial and older model', tool: 'pb' },
+  adjustable: { name: 'Adjustable dumbbells', blurb: 'Any kind. Set your own steps, weights or plates', tool: 'db' },
+  pbkettle: { name: 'Adjustable Block Kettlebell', blurb: '10 to 62 lb', tool: 'kb' },
   dumbbells: { name: 'Fixed dumbbells', blurb: 'Free weights, one size each', tool: 'db' },
   kettlebells: { name: 'Fixed kettlebells', blurb: 'One size each', tool: 'kb' },
   barbell: { name: 'Barbell and plates', blurb: 'Any bar with your own plates', tool: 'bb' },
   machine: { name: 'Home gym machine', blurb: 'Marcy, cable towers and weight-stack gyms', tool: 'stack' },
   club: { name: 'Commercial gym machine', blurb: 'Cables, leg press, Smith machine and 13 more', tool: 'stack' },
-  adjkettle: { name: 'Adjustable kettlebell', blurb: 'Dial or plate loaded', tool: 'kb' },
+  adjkettle: { name: 'Adjustable kettlebell', blurb: 'Any kind. Set your own steps or weights', tool: 'kb' },
 };
 export const modelOf = (s: GearSet) => MODELS.find((m) => m.kind === s.kind && m.id === s.model);
 export const isFixed = (s: GearSet) => s.kind === 'dumbbells' || s.kind === 'kettlebells';
 export const isBarbell = (s: GearSet) => s.kind === 'barbell';
+/** How the user described their own adjustable weights, or nothing for a known model and other kinds. */
+export const byOf = (s: GearSet): By | undefined => (isCustom(s) && !isStack(s) ? s.by ?? 'steps' : undefined);
+export const isPlated = (s: GearSet) => byOf(s) === 'plates';
 export const isCustom = (s: GearSet) => !isFixed(s) && !isBarbell(s) && !modelOf(s)?.weights.length;
 /** Picking a model fills in its range. */
 export function withModel(s: GearSet, id: string): GearSet {
@@ -144,14 +153,14 @@ export function loads(ex: Pick<Exercise, 'plates' | 'rig'>, s: GearSet): number[
 }
 /** How to load the bar: "45 + 10 each side". */
 export function plateText(ex: Pick<Exercise, 'plates' | 'rig'>, s: GearSet, v: number) {
-  const one = ex.rig === 'land', side = round(one ? v : (v - (ex.plates ? 0 : s.min)) / 2); if (side <= 0) return 'Empty bar';
+  const one = ex.rig === 'land', side = round(one ? v : (v - (ex.plates ? 0 : s.min)) / 2); if (side <= 0) return isBarbell(s) ? 'Empty bar' : 'Empty handle';
   const l = combos(s, one).get(side); return l ? `${l.join(' + ')} ${s.unit}${one ? ' on the free end' : ' each side'}` : undefined;
 }
 
 /** Every weight a set allows before individual removals. */
 export function allWeights(s: GearSet): number[] {
-  if (isBarbell(s)) return s.min > 0 ? [...combos(s, false).keys()].map((v) => round(s.min + v * 2)).sort((a, b) => a - b) : [];
-  if (isFixed(s)) return [...new Set(s.list)].filter((v) => v > 0).sort((a, b) => a - b);
+  if (isBarbell(s) || isPlated(s)) return s.min > 0 ? [...combos(s, false).keys()].map((v) => round(s.min + v * 2)).sort((a, b) => a - b) : [];
+  if (isFixed(s) || byOf(s) === 'list') return [...new Set(s.list)].filter((v) => v > 0).sort((a, b) => a - b);
   if (!isCustom(s)) return modelOf(s)!.weights.filter((v) => v <= s.max + 1e-6);
   if (!(s.step > 0) || !(s.min > 0) || s.max < s.min) return [];
   const r = range(s.min, s.max, s.step);
@@ -160,7 +169,7 @@ export function allWeights(s: GearSet): number[] {
 export const ownedWeights = (s: GearSet) => allWeights(s).filter((v) => !s.removed.includes(v));
 const group = (t: Tool): Kit => (t === 'kb' ? 'kb' : t === 'bb' ? 'bb' : t === 'stack' ? 'gym' : 'db');
 export const inUse = (sets: GearSet[], kit: Kit = 'all') => (kit === 'bw' ? [] : sets.filter((s) => s.on && ownedWeights(s).length && (kit === 'all' || group(KINDS[s.kind].tool) === kit)));
-export const setName = (s: GearSet) => { const m = modelOf(s); return s.kind === 'powerblock' ? (isCustom(s) ? 'PowerBlock' : `PowerBlock ${m!.name}`) : s.kind === 'club' ? (s.model === 'full' ? 'Commercial gym machines' : isCustom(s) ? KINDS.club.name : m!.name) : s.kind === 'pbkettle' ? `PowerBlock kettlebell ${m?.name ?? ''}` : m && !isCustom(s) ? m.name + (s.kind === 'adjkettle' ? ' kettlebell' : '') : KINDS[s.kind].name; };
+export const setName = (s: GearSet) => { const m = modelOf(s); return s.name && isCustom(s) ? s.name : s.kind === 'powerblock' ? (isCustom(s) ? KINDS.powerblock.name : `${KINDS.powerblock.name}, ${m!.name}`) : s.kind === 'club' ? (s.model === 'full' ? 'Commercial gym machines' : isCustom(s) ? KINDS.club.name : m!.name) : s.kind === 'pbkettle' ? [KINDS.pbkettle.name, m?.name].filter(Boolean).join(', ') : m && !isCustom(s) ? m.name + (s.kind === 'adjkettle' ? ' kettlebell' : '') : KINDS[s.kind].name; };
 
 const LB = 2.20462;
 export const inLb = (v: number, u: Unit) => (u === 'kg' ? v * LB : v);
@@ -185,7 +194,7 @@ export function chooseWeight(ex: Exercise, sets: GearSet[], level: Level, factor
     let w = own[0]; for (const v of own) if (lb(v) <= target * (saved || isBarbell(s) ? 1.01 : 1.08)) w = v;
     // Swings feel right with a kettlebell, so it wins unless a dumbbell fits far better.
     const off = Math.abs(Math.log(lb(w) / target)) - (tool === 'kb' && ex.db === 'swing' ? 0.3 : 0);
-    if (!best || off < best.off - 0.02) best = { weight: w, unit: s.unit, tool, atMax: w === own[own.length - 1] && target > lb(w) * 1.15, off, ...(isBarbell(s) ? { plates: plateText(ex, s, w) } : {}) };
+    if (!best || off < best.off - 0.02) best = { weight: w, unit: s.unit, tool, atMax: w === own[own.length - 1] && target > lb(w) * 1.15, off, ...(isBarbell(s) || isPlated(s) ? { plates: plateText(ex, s, w) } : {}) };
   }
   if (!best) return null;
   const { off: _, ...pick } = best; return pick;

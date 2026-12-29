@@ -6,13 +6,26 @@ Add what you own under **Settings**. Workouts only use moves you can do, with we
 
 | Kind | What you can set |
 | --- | --- |
-| PowerBlock | Model and stage. The weight steps come from PowerBlock's own chart, and you can remove steps you do not have |
-| Other adjustable dumbbells or kettlebells | Lightest, heaviest and step |
+| Adjustable Block Dumbbells and Kettlebell | Model and stage. The weight steps come from the maker's own chart, and you can remove steps you do not have |
+| Adjustable dumbbells | Your own name for them, then even steps, a list of exact weights, or handles with plates. A few common models are ready to pick |
+| Adjustable kettlebell | The same, without plates |
 | Fixed dumbbells or kettlebells | The exact list you own, and whether you have one or two |
 | Barbell | Bar weight and pairs of plates |
 | Loose plates | The plates you own, for machines that hold them |
 | Home gym machine | Lightest, heaviest, step, and which stations it has |
 | Commercial gym machine | One machine, or **Every machine below** for a full gym. Then the weights and stations it has |
+
+### Set up your own adjustable dumbbells
+
+In **Settings**, tap **Add weights or a machine**, then **Adjustable dumbbells**. Choose how the weight changes:
+
+- **Even steps**: the lightest, the heaviest and the jump between them.
+- **My own list**: every weight the dial or pin can be set to, for steps that are uneven.
+- **Handles and plates**: the empty handle and the pairs of plates for each dumbbell. Workouts then say what to load, such as "10 + 2.5 lb each side".
+
+<img src="screens/phone-own.png" alt="Setting up plate-loaded dumbbells" width="280">
+
+Turn off any single weight you do not have. Turn off **I have a pair** if you own one.
 
 Every set can be in pounds or kilograms. **Set your real plate counts before lifting with a barbell**, because workouts work out the loading from them, such as "45 + 10 each side".
 

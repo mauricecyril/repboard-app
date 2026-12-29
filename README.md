@@ -61,7 +61,7 @@ The workouts, names and heart rates in these screens are sample data.
 - **[674 animated moves](docs/moves.md)**, plus over 3,500 easier, harder and different versions, with the working muscles lit up, three cues each, and swaps for anything you dislike.
 - **Your coach, your look.** Fifteen ready-made people or one you make yourself, in ten drawing styles from studio and realistic to comic book, watercolor, pencil, ink and wireframe.
 - **A different move at any time.** One tap during a set swaps in another move for the same muscles.
-- **Your equipment.** Every PowerBlock, other dumbbells and kettlebells, barbells, racks and their attachments, home gyms, commercial gym machines, cardio machines, punching bags, bars, rings, balls, bands, steps and plain bodyweight.
+- **Your equipment.** Adjustable block dumbbells, any adjustable dumbbells you set up yourself, fixed dumbbells and kettlebells, barbells, racks and their attachments, home gyms, commercial gym machines, cardio machines, punching bags, bars, rings, balls, bands, steps and plain bodyweight.
 - **Gets harder as you get stronger.** Suggests the next weight or reps for each lift from your log.
 - **Weekly, monthly and custom summaries** with charts, trends, personal bests and coaching suggestions.
 - **Body composition.** Reads about 60 measurements from openScale, with muscle, fat and impedance for each arm, leg and the trunk, and checks whether they follow your training.
