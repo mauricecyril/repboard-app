@@ -113,7 +113,7 @@ The parts are kept apart so that you can take one without the others.
 | Equipment | `Gear` in `src/engine/weights.ts`, a switch in `src/ui/gear.tsx`, a model in `src/coach/rigs.ts` or `machines.ts` | `rigOk` in `generate.ts` decides what it allows |
 | A workout type or format | `FOCUS` and `FORMATS` in `src/engine/generate.ts` | A format returns blocks and segments, and the rest of the app follows |
 | A drawing style | `STYLES` in `src/coach/figure.ts`, shaders in `src/coach/model.ts` | Every style works with every move, because all share one skeleton |
-| A music style | `STYLES` and `bar()` in `src/engine/music.ts` | Returns notes, so tests can check it |
+| A music style | A row in `GROOVES` in `src/engine/grooves.ts`, its name in `GENRES` and its group in `FAMILIES` in `src/engine/music.ts` | Drums, bass, chords and lead are written as step patterns, so a new style needs no code. A new instrument goes in `Band.play` |
 | A setting | `Settings` in `src/store.ts`, its starting value in `fresh()`, its check in `src/engine/tidy.ts` | Old records and backups get the starting value by themselves |
 | Saved data | `State` in `src/store.ts`, `LISTS` in `src/engine/merge.ts`, [backup format](backup-format.md) | Merging and sync need a name for each item |
 | A device feature | `Native` in `src/tv/link.ts`, then `Bridge.kt`, `Bridge.swift` or `preload.cjs` and `main.cjs` | Mark it optional, so shells without it keep working |

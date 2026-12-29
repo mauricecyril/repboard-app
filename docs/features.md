@@ -29,7 +29,7 @@ A summary of every feature. Each heading links to its guide.
 - Lower, pause and lift called out on screen when you train to a tempo, and required or optional rep counts.
 - What to lift, which plates go on each side, and what you did last week and last month.
 - 14 buzzers and 6 countdown sounds, or your own recordings and files.
-- **[Optional music](guide.md#music):** five built-in styles, your own songs, or playlists in Spotify, YouTube and other apps.
+- **[Optional music](guide.md#music):** 30 built-in styles, from house, rock and reggaeton to power metal and 8-bit, your own songs, or playlists in Spotify, YouTube and other apps.
 - Optional spoken form tips and motivation, in the built-in voice or your own.
 
 ## [Your coach](coach.md)

@@ -1,5 +1,5 @@
 {
-  "name": "repboard-desktop", "private": true, "version": "1.12.0", "productName": "Repboard",
+  "name": "repboard-desktop", "private": true, "version": "1.13.0", "productName": "Repboard",
   "description": "Repboard workouts for Windows, Mac and Linux", "author": "Repboard", "license": "GPL-3.0-only", "main": "main.cjs", "desktopName": "repboard-desktop.desktop",
   "homepage": "https://example.com/repboard",
   "scripts": { "start": "electron .", "linux": "electron-builder --linux --x64 --arm64 --publish never", "linux32": "electron-builder --linux --armv7l --publish never -c.electronVersion=43.10.1", "win": "electron-builder --win --x64 --publish never && node installer.mjs", "mac": "electron-builder --mac --x64 --arm64 --publish never && node mac.mjs" },

@@ -147,7 +147,14 @@ Under **Settings, Sound**, pick a buzzer and a countdown, or record or load your
 
 Music is off until you choose it under **Settings, Music**. During a workout, the note button next to the TV button changes or stops it.
 
-- **Built in:** high energy, urban, chill, relax and stretching, or a style that matches each part of the workout. The app makes the music up as it plays, so it needs no internet and has no copyright to worry about. It plays on the TV when one is connected, except on Roku.
+- **Built in:** choose a mood (high energy, urban, chill, relax or stretching), let the music match each part of the workout, or pick one of these styles for the whole workout:
+  - Dance and electronic: house, trance, techno, drum and bass, dubstep, happy hardcore, europop, disco
+  - Pop, rock and epic: pop, rock, power metal, 80s epic, synthwave, epic orchestral, 8-bit
+  - Hip-hop and funk: modern hip-hop, old school hip-hop, funk
+  - Latin, Caribbean and African: latin, reggaeton, reggae, dancehall, Afrobeat
+  - Drums only: tribal drums, drumline
+
+  Tap **Listen** to hear one, and **New tune** during a workout for another in the same style. The app makes the music up as it plays, so it needs no internet and has no copyright to worry about. It plays on the TV when one is connected, except on Roku.
 - **My songs:** audio files from your device, in random order. Mark songs for the hard parts, or for warm-up and stretching. They stay on this device, and keep playing from it when a TV is connected.
 - **Another app:** save playlist links from Spotify, YouTube, YouTube Music, Apple Music, SoundCloud, TIDAL, Deezer, Amazon Music or Bandcamp and open them with one tap. The music plays in that app while Repboard's sounds play over it. On Android, the note button can also pause and skip.
 
