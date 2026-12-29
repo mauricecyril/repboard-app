@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+dist-*
+android
+desktop
+ios
+roku
+docs
+**/keystore.properties
+**/*.jks

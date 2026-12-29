@@ -27,7 +27,7 @@ Every other build packs the web app, so run `npm run build` first and again afte
 
 ## 2. Web app
 
-`npm run build` writes `dist/`, plain files for any HTTPS host. `npm run build:single` writes one HTML file to `dist-single/`.
+`npm run build` writes `dist/`, plain files for any HTTPS host. `npm run build:single` writes one HTML file to `dist-single/`. `npm run selfhost` packs the finished site with a Docker setup, see [Host Repboard yourself](selfhost.md).
 
 ## 3. Android
 

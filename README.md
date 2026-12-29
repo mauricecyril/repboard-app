@@ -82,6 +82,7 @@ The workouts, names and heart rates in these screens are sample data.
 | Guide | Covers |
 | --- | --- |
 | [Install](docs/install.md) | Android phones and tablets, Google TV, Windows, Mac, Linux, watch and browser |
+| [Host it yourself](docs/selfhost.md) | A browser version for your own server, with Docker or any web server |
 | [User guide](docs/guide.md) | Building and doing workouts, progression, plans, reminders, sore spots, sounds |
 | [Your body](docs/adaptive.md) | Pregnancy, injury, disability, illness, skipped days and recovery, with sources |
 | [Food tracking](docs/food.md) | Calories, macros, targets and MyFitnessPal |

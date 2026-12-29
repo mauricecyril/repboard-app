@@ -1,0 +1,17 @@
+# Repboard on your own server. Settings are in the .env file next to this one.
+services:
+  repboard:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      REPBOARD_ADDRESS: ${REPBOARD_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./site:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+volumes:
+  # Keeps your HTTPS certificates. Repboard itself stores nothing on the server.
+  certificates:

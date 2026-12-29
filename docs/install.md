@@ -64,7 +64,7 @@ chmod +x Repboard-<version>-x86_64.AppImage && ./Repboard-<version>-x86_64.AppIm
 
 ## In a browser
 
-Run `npm run build` and host the `dist` folder on any HTTPS site. In Chrome it can cast and read Bluetooth heart rate. On an iPhone, open the site in Safari and choose **Add to Home Screen**.
+Unpack `repboard-selfhost.zip` on your server and start it with Docker, or put its `site` folder on any web server. See [Host Repboard yourself](selfhost.md). Use HTTPS, so that the screen stays on and Bluetooth heart rate works in Chrome. On an iPhone, open the site in Safari and choose **Add to Home Screen**.
 
 ## What works where
 

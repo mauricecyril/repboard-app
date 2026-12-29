@@ -14,4 +14,4 @@ if (isReceiver) document.documentElement.classList.add('receiver');
 if (native && get().settings.castId) native.setCastId?.(get().settings.castId);
 startAlerts(); startSync(); if (!isReceiver) startSnaps();
 render(<App />, document.getElementById('app')!);
-if ('serviceWorker' in navigator && import.meta.env.PROD && !__SINGLE__ && !native && location.protocol === 'https:') void navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && import.meta.env.PROD && !__SINGLE__ && !native && isSecureContext && location.protocol.startsWith('http')) void navigator.serviceWorker.register('./sw.js').then((r) => r.update()).catch(() => {});
