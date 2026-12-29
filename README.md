@@ -132,6 +132,10 @@ Exercise can cause injury. Repboard gives general fitness information, not medic
 
 Repboard is provided as it is, without warranty of any kind, stated or implied. You use it at your own risk. The full text is in the app under **Settings, Safety and no warranty**.
 
+## License
+
+Repboard is free software under the [GNU General Public License, version 3](LICENSE), with an [additional permission](LICENSE-EXCEPTION.md) for Google's Cast library and the ANT+ library, which are not free software. See the [third-party notices](THIRD-PARTY-NOTICES.md).
+
 ## Credits
 
 The coaches are built from [MakeHuman](http://www.makehumancommunity.org/) base data, which is in the public domain (CC0). The food list comes from the USDA National Nutrient Database, also in the public domain. Barcode lookups use [Open Food Facts](https://world.openfoodfacts.org), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
