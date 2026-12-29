@@ -1,0 +1,17 @@
+{
+  "name": "repboard-desktop", "private": true, "version": "1.11.1", "productName": "Repboard",
+  "description": "Repboard workouts for Windows, Mac and Linux", "author": "Repboard", "license": "UNLICENSED", "main": "main.cjs", "desktopName": "repboard-desktop.desktop",
+  "homepage": "https://example.com/repboard",
+  "scripts": { "start": "electron .", "linux": "electron-builder --linux --x64 --arm64 --publish never", "linux32": "electron-builder --linux --armv7l --publish never -c.electronVersion=43.10.1", "win": "electron-builder --win --x64 --publish never && node installer.mjs", "mac": "electron-builder --mac --x64 --arm64 --publish never && node mac.mjs" },
+  "dependencies": { "bonjour-service": "^1.4.4", "ws": "^8.23.4" },
+  "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.18.0" },
+  "build": {
+    "appId": "app.repboard.desktop", "productName": "Repboard", "directories": { "output": "out" },
+    "files": ["*.cjs", "package.json", { "from": "../dist", "to": "www" }],
+    "asar": true, "compression": "normal", "publish": null, "electronLanguages": ["en-US"],
+    "win": { "target": ["dir", "portable"], "icon": "../public/icon.png" },
+    "portable": { "artifactName": "Repboard-Portable-${version}.${ext}" },
+    "mac": { "target": ["dir"], "icon": "../public/icon.png", "category": "public.app-category.healthcare-fitness", "identity": null, "minimumSystemVersion": "12.0", "extendInfo": { "NSBluetoothAlwaysUsageDescription": "Repboard reads heart rate from the sensors you choose.", "NSLocalNetworkUsageDescription": "Repboard finds your TV, Roku and other devices on your home network.", "NSBonjourServices": ["_repboard._tcp", "_repsync._tcp"], "NSMicrophoneUsageDescription": "Repboard records the sounds and cues you make yourself." } },
+    "linux": { "syncDesktopName": true, "target": ["AppImage", "deb"], "icon": "../public/icon.png", "category": "Sports", "maintainer": "Repboard", "artifactName": "Repboard-${version}-${arch}.${ext}", "synopsis": "Animated workouts with a timer", "desktop": { "entry": { "X-Purism-FormFactor": "Workstation;Mobile;", "X-KDE-FormFactor": "desktop;tablet;handset;" } } }
+  }
+}

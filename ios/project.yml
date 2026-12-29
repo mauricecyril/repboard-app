@@ -1,0 +1,45 @@
+# Makes Repboard.xcodeproj with XcodeGen: brew install xcodegen && xcodegen
+name: Repboard
+options:
+  bundleIdPrefix: app.repboard
+  deploymentTarget: { iOS: "16.4" }
+settings:
+  base:
+    MARKETING_VERSION: "1.11.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    # Put your own team here, or choose it in Xcode under Signing & Capabilities.
+    DEVELOPMENT_TEAM: ""
+targets:
+  Repboard:
+    type: application
+    platform: iOS
+    sources:
+      - path: Repboard
+      - path: ../dist
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.repboard.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: "NO"
+    info:
+      path: Repboard/Info.plist
+      properties:
+        CFBundleDisplayName: Repboard
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: { UIColorName: "" }
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocalNetworkUsageDescription: Repboard looks for your TV on the same Wi-Fi.
+        NSBonjourServices: [_repboard._tcp]
+        NSMicrophoneUsageDescription: Repboard records your own buzzers and coaching.
+        NSCalendarsWriteOnlyAccessUsageDescription: Repboard adds a workout to your calendar when you ask it to.
+        NSCalendarsUsageDescription: Repboard adds a workout to your calendar when you ask it to.
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        ITSAppUsesNonExemptEncryption: false

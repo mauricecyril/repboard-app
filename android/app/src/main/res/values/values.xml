@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Repboard</string>
+    <color name="rubber">#17191C</color>
+    <style name="Repboard" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rubber</item>
+        <item name="android:statusBarColor">@color/rubber</item>
+        <item name="android:navigationBarColor">@color/rubber</item>
+        <item name="android:colorAccent">#D3222A</item>
+    </style>
+    <string name="privacy">What Repboard does with your health data\n\nWeight and body fat: shown in your progress.\n\nHeart rate: averages and time in each zone are added to workouts you have already done in Repboard.\n\nWorkouts: when you turn it on, Repboard saves each finished workout to Health Connect so your other apps can see it.\n\nYour data stays on this device. Repboard has no account and no server, and it never sells or sends your health data anywhere. While you show a workout on a TV, the names and heart rates on the screen go to that TV over your own Wi-Fi.\n\nYou can turn each of these off in Repboard under Settings, or in Health Connect under App permissions.</string>
+    <string name="reminders">Workout reminders</string>
+    <string name="saved">Saved</string>
+    <string name="no_calendar">No calendar app was found</string>
+    <string name="not_saved">The file could not be saved</string>
+</resources>

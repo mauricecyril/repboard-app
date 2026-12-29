@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+  <interface><field id="leave" type="boolean" alwaysNotify="true" /></interface>
+  <script type="text/brightscript" uri="MainScene.brs" />
+  <children>
+    <!-- A hidden player is the documented way to keep the screensaver away during a class. -->
+    <Video id="awake" visible="false" width="1" height="1" disableScreenSaver="true" />
+    <Rectangle id="bg" translation="[0,0]" width="1920" height="1080" color="0x17191CFF" />
+  <Group id="lobby">
+    <Label id="l1" translation="[96,300]" width="900" color="0xFFFFFFFF" text="Repboard"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="110" /></Label>
+    <Label id="l2" translation="[96,460]" width="820" color="0xFFFFFFFF" wrap="true" lineSpacing="10"><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="44" /></Label>
+    <Label id="l3" translation="[96,760]" width="820" color="0xB9BEC6FF" wrap="true" lineSpacing="8"><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="34" /></Label>
+    <Poster id="art" translation="[1060,190]" width="700" height="700" uri="pkg:/images/lobby.jpg" />
+  </Group>
+  <Group id="show" visible="false">
+    <Label id="block" translation="[96,56]" width="600" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="38" /></Label>
+    <Label id="line2" translation="[96,102]" width="600" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="30" /></Label>
+    <Label id="togo" translation="[700,56]" width="276" color="0xFFFFFFFF" horizAlign="right"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="38" /></Label>
+    <Label id="togo2" translation="[700,102]" width="276" color="0xFFFFFFFF" horizAlign="right" text="left"><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="30" /></Label>
+    <Label id="state" translation="[96,170]" width="880" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="42" /></Label>
+    <Label id="name" translation="[96,222]" width="880" color="0xFFFFFFFF" wrap="true" maxLines="2" lineSpacing="0"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="84" /></Label>
+    <Label id="goal" translation="[96,410]" width="880" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="46" /></Label>
+    <Label id="setline" translation="[96,470]" width="600" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="38" /></Label>
+    <Group id="dots" translation="[380,480]" />
+    <Label id="clock" translation="[88,500]" width="900" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="250" /></Label>
+    <Rectangle id="tback" translation="[96,790]" width="880" height="24" color="0x0000003D" />
+    <Rectangle id="tbar" translation="[96,790]" width="880" height="24" color="0xFFFFFFFF" />
+    <Group id="reps">
+    <Group id="ring" translation="[96,838]" />
+    <Label id="ringn" translation="[96,838]" width="140" height="140" color="0xFFFFFFFF" horizAlign="center" vertAlign="center"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="50" /></Label>
+      <Group id="repside">
+    <Label id="rephead" translation="[0,836]" width="620" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="42" /></Label>
+    <Label id="phase" translation="[0,836]" width="880" color="0xFFFFFFFF" horizAlign="right"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="42" /></Label>
+    <Rectangle id="rback" translation="[0,896]" width="880" height="46" color="0x0000003D" />
+    <Rectangle id="rbar" translation="[0,896]" width="0" height="46" color="0xFFCF1AFF" />
+    <Label id="repnote" translation="[0,950]" width="880" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="30" /></Label>
+      </Group>
+    </Group>
+    <Label id="cues" translation="[96,832]" width="880" color="0xFFFFFFFF" wrap="true" lineSpacing="6" maxLines="4"><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="36" /></Label>
+    <Rectangle id="panel" translation="[1040,56]" width="784" height="784" color="0xC9CED4FF" />
+    <Group id="coach" translation="[1040,56]" />
+    <Label id="wait" translation="[1040,430]" width="784" color="0x17191CFF" horizAlign="center" text="The coach is on the way"><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="34" /></Label>
+    <Label id="nextup" translation="[1040,862]" width="784" color="0xFFFFFFFF" wrap="true" maxLines="2" lineSpacing="4"><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="34" /></Label>
+    <Label id="beats" translation="[1040,940]" width="784" color="0xFFFFFFFF" ><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="40" /></Label>
+    <Group id="map" translation="[96,1006]" />
+    <Rectangle id="past" translation="[96,1006]" width="0" height="18" color="0x0A0B0DCC" />
+    <Rectangle id="pin" translation="[96,998]" width="10" height="34" color="0xFFFFFFFF" />
+    <Label id="pausedl" translation="[1040,370]" width="784" color="0x17191CFF" horizAlign="center" vertAlign="center" text="Paused" visible="false"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="72" /></Label>
+  </Group>
+  <Group id="ask" visible="false">
+    <Rectangle id="veil" translation="[0,0]" width="1920" height="1080" color="0x000000B3" />
+    <Rectangle id="box" translation="[560,380]" width="800" height="320" color="0x17191CFF" />
+    <Label id="ask1" translation="[560,430]" width="800" color="0xFFFFFFFF" horizAlign="center" text="End this workout?"><Font role="font" uri="pkg:/fonts/Archivo-Bold.ttf" size="56" /></Label>
+    <Label id="ask2" translation="[620,530]" width="680" color="0xFFFFFFFF" horizAlign="center" wrap="true" lineSpacing="6" text="Press OK to end it, or Back to keep going."><Font role="font" uri="pkg:/fonts/Archivo-Text.ttf" size="36" /></Label>
+  </Group>
+    <SoundEffect id="s_buzzer" uri="pkg:/sounds/buzzer.wav" />
+    <SoundEffect id="s_beep" uri="pkg:/sounds/beep.wav" />
+    <SoundEffect id="s_go" uri="pkg:/sounds/go.wav" />
+    <SoundEffect id="s_half" uri="pkg:/sounds/half.wav" />
+    <SoundEffect id="s_reps" uri="pkg:/sounds/reps.wav" />
+    <SoundEffect id="s_finish" uri="pkg:/sounds/finish.wav" />
+    <SoundEffect id="s_low" uri="pkg:/sounds/low.wav" />
+    <SoundEffect id="s_high" uri="pkg:/sounds/high.wav" />
+    <Timer id="tick" repeat="true" duration="0.04" />
+  </children>
+</component>

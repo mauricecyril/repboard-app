@@ -1,0 +1,23 @@
+# Builds the iPhone and iPad app on a Mac at GitHub. It only runs when you start it, because Mac minutes cost ten times as many as Linux ones in a private repository.
+name: iPhone and iPad
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: brew install xcodegen && cd ios && xcodegen
+      - name: Build without a signature
+        run: |
+          cd ios
+          xcodebuild -project Repboard.xcodeproj -scheme Repboard -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Repboard.app Payload/
+          zip -qry Repboard-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Repboard-unsigned, path: ios/Repboard-unsigned.ipa }

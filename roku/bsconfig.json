@@ -1,0 +1,1 @@
+{ "rootDir": ".", "files": ["manifest", "source/**/*", "components/**/*", "images/**/*", "fonts/**/*", "sounds/**/*"], "stagingDir": "/tmp/brs/stage", "createPackage": false, "autoImportComponentScript": false }

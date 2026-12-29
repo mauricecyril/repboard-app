@@ -1,0 +1,10 @@
+<!doctype html><title>Pose sheet</title><style>body{margin:0;background:#c63a2f;font:13px sans-serif;color:#fff}#g{display:grid;grid-template-columns:repeat(8,1fr)}figure{margin:0;border:1px solid #0003}canvas{width:100%;display:block}</style><div id=g></div>
+<script type=module>
+import { Stage } from '../src/coach/stage.ts'; import { EXERCISES, BY_ID } from '../src/data/exercises.ts'; import { cycle } from '../src/coach/pose.ts';
+const q=new URLSearchParams(location.search), from=+q.get('from')||0, n=+q.get('n')||16, ids=q.get('ids')?.split(',');
+const c=document.createElement('canvas'), s=new Stage(c,{figure:q.get('fig')||'m'}); s.size(300,300,1);
+for(const e of ids?ids.map(i=>BY_ID[i]):EXERCISES.slice(from,from+n)){ s.setTool(q.get('tool')||(e.kb==='only'||q.has('kb')?'kb':'db')); s.setExercise(e,{seat:q.get('seat')||undefined}); let acc=[0],t=0; for(let i=1;i<e.frames.length;i++){t+=e.frames[i].d;acc.push(t)}
+ const picks = ids&&q.has('all')?acc: e.sides==='alternating'&&e.frames.length===4?acc.slice(0,2):e.frames.length>4?[acc[0],acc[Math.floor(acc.length/2)]]:acc.slice(0,2);
+ for(const a of picks){ s.draw(a); const k=document.createElement('canvas');k.width=k.height=300;k.getContext('2d').drawImage(c,0,0); const f=document.createElement('figure');f.append(k,e.id);document.getElementById('g').append(f)}}
+document.title='done';
+</script>

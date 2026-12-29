@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-single
+.gradle
+build
+local.properties
+*.jks
+keystore.properties
+.DS_Store
+android/app/src/main/assets/www
+desktop/out
+dist-roku
+ios/build
+ios/Payload
+ios/*.xcodeproj
+ios/*.ipa
+ios/Repboard/Info.plist

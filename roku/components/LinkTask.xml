@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Talks to the phone. Each message is one line of JSON over a plain connection. -->
+<component name="LinkTask" extends="Task">
+  <interface>
+    <field id="msg" type="assocarray" alwaysNotify="true" />
+    <field id="out" type="string" alwaysNotify="true" />
+    <field id="tight" type="boolean" value="false" />
+    <field id="up" type="boolean" value="false" />
+  </interface>
+  <script type="text/brightscript" uri="LinkTask.brs" />
+</component>
