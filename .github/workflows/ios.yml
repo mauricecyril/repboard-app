@@ -1,4 +1,4 @@
-# Builds the iPhone and iPad app on a Mac at GitHub. It only runs when you start it, because Mac minutes cost ten times as many as Linux ones in a private repository.
+# Builds the iPhone and iPad app on a Mac at GitHub. It only runs when you start it, because Mac time in a private repository uses about ten times as much of the allowance as Linux.
 name: iPhone and iPad
 on: workflow_dispatch
 permissions:

@@ -105,7 +105,7 @@ cd ios && xcodegen && open Repboard.xcodeproj
 
 In Xcode, choose your team under **Signing & Capabilities**, change the bundle identifier to one of your own, plug in the device and press **Run**. A free Apple account works, and the app then runs for seven days before you install it again. A paid account lasts a year and allows TestFlight and the App Store.
 
-Without a Mac, start the **iPhone and iPad** workflow under **Actions** on GitHub. It makes `Repboard-unsigned.ipa`, which tools such as AltStore or Sideloadly sign with your Apple account and install. In a private repository, Mac minutes count ten times against your free minutes.
+Without a Mac, start the **iPhone and iPad** workflow under **Actions** on GitHub. It makes `Repboard-unsigned.ipa`, which tools such as AltStore or Sideloadly sign with your Apple account and install. In a private repository, Mac time uses about ten times as much of your monthly allowance as Linux.
 
 Syncing between devices, Bluetooth heart rate and Apple Health are not in the iPhone version.
 
