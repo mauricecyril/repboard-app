@@ -199,6 +199,11 @@ export function chooseWeight(ex: Exercise, sets: GearSet[], level: Level, factor
   if (!best) return null;
   const { off: _, ...pick } = best; return pick;
 }
+/** The lightest weight the user owns that this exercise can use, however heavy it is. */
+export function lightest(ex: Exercise, sets: GearSet[]): Choice | null {
+  const l = setsFor(ex, sets).flatMap((s) => { const w = loads(ex, s)[0]; return w === undefined ? [] : [{ weight: w, unit: s.unit, tool: ex.plates ? 'plates' as const : KINDS[s.kind].tool, atMax: false, ...(isBarbell(s) || isPlated(s) ? { plates: plateText(ex, s, w) } : {}) }]; });
+  return l.length ? l.reduce((a, b) => (inLb(b.weight, b.unit) < inLb(a.weight, a.unit) ? b : a)) : null;
+}
 /** The closest weight the user owns to the one asked for. */
 export function closest(e: Exercise, sets: GearSet[], level: Level, want: Lift): Lift | null { const c = chooseWeight(e, sets, level, 1, want); return c && { v: c.weight, u: c.unit }; }
 /** The next owned weight up or down that works for this exercise. */

@@ -16,7 +16,7 @@ Everything is on the **Workout** page.
 
 - **Type:** HIIT, strength, [time under tension](custom.md#time-under-tension), cardio, lean out, abs or mobility.
 - **Length:** tap a number, use plus and minus, or type 5 to 180 minutes.
-- **Warm-up and cool-down:** skip, bodyweight, or add light weights. With weights, every move in them uses one: easy moves such as a light front raise march, holds with a weight at the end, and light sets of the day's own lifts at 30 to 60 percent.
+- **Warm-up and cool-down:** skip, bodyweight, or add light weights. With weights, every move in them uses one: easy moves such as a light front raise march, holds with a weight at the end, and light sets of the day's own lifts at 30 to 60 percent. **Always use light weights** makes this strict: no move goes without a weight, also after a swap. If nothing you own is light enough, your lightest weight is used on moves that can take it. Moves that do not suit your body or sore spots stay out either way.
 - **Area:** whole body, upper, lower, push, pull, or body parts.
 - **Format:** leave it on **Surprise me** or pick one.
 - **Sets, reps and timing:** open this to set your own numbers. **Auto** leaves a value to Repboard.

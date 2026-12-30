@@ -15,7 +15,7 @@ A summary of every feature. Each heading links to its guide.
 - **[Versions of every move](guide.md#versions-of-a-move):** over 3,500, all animated, mixed into workouts never, sometimes or often.
 - **[Print or save as PDF](guide.md#print-or-save-as-pdf):** a workout or a plan with form tips and pictures of your own coach.
 - A new workout every time, with recent moves held back. Shuffle the whole session or swap one move.
-- Warm-up and cool-down that you can skip, keep bodyweight, or do with weights: easy weighted moves and light sets of the day's lifts.
+- Warm-up and cool-down that you can skip, keep bodyweight, or do with weights: easy weighted moves and light sets of the day's lifts. One switch makes sure every move has a weight.
 - No-jumping option.
 - No floor moves, and equipment only, for single workouts and plans.
 

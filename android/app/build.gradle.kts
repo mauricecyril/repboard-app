@@ -15,8 +15,8 @@ android {
         applicationId = "app.repboard"
         minSdk = 24
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.14.0"
+        versionCode = 18
+        versionName = "1.15.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -50,7 +50,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.11.0")
     // The Cast library brings an old Fragment version that breaks permission results.
     implementation("androidx.fragment:fragment:1.8.9")
-    implementation("androidx.webkit:webkit:1.14.0")
+    implementation("androidx.webkit:webkit:1.15.0")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
     implementation("com.google.android.gms:play-services-cast-framework:22.1.0")
     implementation("org.java-websocket:Java-WebSocket:1.6.0")

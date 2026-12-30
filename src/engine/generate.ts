@@ -4,7 +4,7 @@ import { ABLE, capOf, fit as fitTo, onFloor, plain, sideText, type Able } from '
 import { soften, type Ease } from './ease.ts';
 import { ache, kind, type Sore } from './joints.ts';
 import { canTempo, lighten, NORMAL, tempoOf, total as repTime, type Tempo } from './tempo.ts';
-import { chooseWeight, inLb, KINDS, setsFor, type GearSet, type Level, type Lift, type Ride, type Tool, type Unit } from './weights.ts';
+import { chooseWeight, inLb, KINDS, lightest, setsFor, type GearSet, type Level, type Lift, type Ride, type Tool, type Unit } from './weights.ts';
 
 export type Focus = 'hiit' | 'strength' | 'cardio' | 'lean' | 'abs' | 'tempo' | 'mobility' | 'recovery';
 export type Area = 'full' | 'upper' | 'lower' | 'push' | 'pull';
@@ -64,7 +64,7 @@ export interface Request {
 export interface Goal { v?: number; u?: Unit; r?: number }
 /** The user's own numbers. 0 leaves a value to the generator. */
 export interface Tune { sets: number; reps: number; setRest: number; work: number; rest: number; ready: number; warm: boolean; cool: boolean;
-  /** Add lighter weights to the warm-up or cool-down, at a percentage of the workout's own weights. */ warmLoad: boolean; coolLoad: boolean; light: number; lightReps: number;
+  /** Add lighter weights to the warm-up or cool-down, at a percentage of the workout's own weights. */ warmLoad: boolean; coolLoad: boolean; /** No warm-up or cool-down move goes without a weight. */ always?: boolean; light: number; lightReps: number;
   /** Reps follow a set tempo. */ slow: boolean; tempo: Tempo; /** Seconds of work in each set. 0 keeps sets between 40 and 60 seconds. */ under: number }
 export const AUTO: Tune = { sets: 0, reps: 0, setRest: 0, work: 0, rest: 0, ready: 10, warm: true, cool: true, warmLoad: false, coolLoad: false, light: 50, lightReps: 10, slow: false, tempo: NORMAL, under: 0 };
 /** Week-by-week progression used by plans. */
@@ -197,13 +197,13 @@ export class Builder {
     for (const set of [RIDES, HITS]) { const own = [...new Set(mine.filter((e) => set.has(e.rig)).map((e) => e.rig))]; const chosen = r.cardioOn && r.cardioOn !== 'box' && set.has(r.cardioOn) ? r.cardioOn : own[Math.floor(rand() * own.length)]; if (own.length > 1) for (const x of own) if (x !== chosen) this.skip.add(x); }
   }
   /** Suits the user's level and equipment. */
-  can(e: Exercise) {
+  can(e: Exercise, /** Any owned weight will do, even a heavy one. */ heavy = false) {
     const r = this.r;
     if (!this.ids.has(plainId(e.id)) || (e.of && !open(e, r)) || e.level > r.level + (r.level === 1 ? 0 : 1)) return false;
     if ((r.lowImpact || r.ease) && e.impact) return false; if (r.ease && !r.any && e.level > 2) return false;
     if (!seatOk(e, r) || !rigOk(e, r)) return false;
     if (r.avoid?.includes(e.id) || (e.of && r.avoid?.includes(e.of)) || !kind(e, r.sore)) return false;
-    return !weighted(e) || bodyweightOk(e) || this.loadable(e);
+    return !weighted(e) || (!heavy && bodyweightOk(e)) || (heavy ? !!lightest(e, this.r.sets) : this.loadable(e));
   }
   /** The weights to choose from. With dumbbells and kettlebells that both fit, moves take turns, so everything the user picked gets used. */
   handy(e: Exercise): GearSet[] {
@@ -360,6 +360,20 @@ function lightly(b: Builder, e: Exercise): Partial<Segment> | null {
   const { level } = b.r, to = e.load! * (0.5 + (b.r.tune ?? AUTO).light / 100) * { 1: 0.8, 2: 1, 3: 1.2 }[level], c = chooseWeight(e, b.handy(e), level, 1, { v: to, u: 'lb' });
   return c && inLb(c.weight, c.unit) <= Math.max(e.load! * 1.6, to * 1.35) ? { ...c, atMax: undefined } : null;
 }
+/** The lightest weight owned, for a move that must have one. */
+const least = (b: Builder, e: Exercise): Partial<Segment> | null => { const c = lightest(e, b.r.sets); return c && { ...c, atMax: undefined }; };
+const heft = (e: Exercise, c: Partial<Segment>) => inLb(c.weight!, c.unit!) / e.load!;
+/** Lifts that can stand in when the user has only a barbell or machines. */
+const STAND_IN = ['bb-rdl', 'bb-row', 'bb-good-morning', 'bb-squat', 'bb-curl', 'gym-row', 'gym-pulldown', 'gym-press', 'gym-extension', 'gym-curl', 'cable-row', 'cable-press', 'cable-curl', 'cable-fly'];
+/** Easy moves and the weight for each, so that none goes without. Good fits come first, then moves whose lightest weight is a little much, then light sets of lifts. */
+function weighed(b: Builder, ids: string[], used: string[], want = 4): Map<string, Partial<Segment>> {
+  const out = new Map<string, Partial<Segment>>(), l = ids.map((i) => BY_ID[i]);
+  for (const e of l) { const c = b.can(e) && lightly(b, e); if (c) out.set(e.id, c); }
+  const rest = (from: Exercise[]) => from.filter((e) => !out.has(e.id) && e.load && b.can(e, true)).map((e) => [e, least(b, e)!] as const).filter(([, c]) => c).sort((x, y) => heft(...x) - heft(...y));
+  if (out.size < want) for (const [e, c] of rest(l)) if (out.size < want && (heft(e, c) <= 2.5 || !out.size)) out.set(e.id, c);
+  if (!out.size) for (const [e, c] of rest([...new Set([...used, ...STAND_IN])].filter((i) => BY_ID[i]).map((i) => BY_ID[i]).filter((e) => e.level < 3 && !e.impact && !e.tags.includes('pow')))) if (out.size < want) out.set(e.id, c);
+  return out;
+}
 /** Warm-ups and cool-downs for some work. They add their segments to `segs`. */
 export function ends(b: Builder, work: Segment[], segs: Segment[], w: number) {
   const r = b.r, tn = r.tune ?? AUTO, FLOW = flowOf(b), CALM = coolOf(b);
@@ -378,20 +392,21 @@ export function ends(b: Builder, work: Segment[], segs: Segment[], w: number) {
     for (const id of ids) { const e = BY_ID[id]; if (!lb.can(e) || work.some((s) => s.ex === id && s.weight !== undefined)) continue; const c = lightly(lb, e); if (c) out.set(id, c); }
     return out;
   }
+  const used = work.filter((s) => s.weight !== undefined).map((s) => s.ex!), hold = (ids: string[], on: boolean) => { const l = on || tn.always ? loaded(ids) : new Map<string, Partial<Segment>>(); return tn.always && l.size < 4 ? weighed(lb, ids, used) : l; };
   function warmUp(all: number) {
-    const held = tn.warmLoad ? loaded(WARM_LOAD) : new Map<string, Partial<Segment>>(), lifts = tn.warmLoad ? lighter(4, Math.min(all * (held.size > 1 ? 0.45 : 0.6), all - 30), tn.lightReps) : [], warm = all - lifts.reduce((a, s) => a + s.sec, 0);
-    let wn = Math.max(warm < 60 ? 1 : 2, Math.min(9, Math.round(warm / 38))); if (held.size > 1) wn = Math.min(wn, held.size);
+    const held = hold(WARM_LOAD, tn.warmLoad), lifts = tn.warmLoad || tn.always ? lighter(4, Math.min(all * (held.size > 1 ? 0.45 : 0.6), all - 30), tn.lightReps) : [], warm = all - lifts.reduce((a, s) => a + s.sec, 0);
+    let wn = Math.max(warm < 60 ? 1 : 2, Math.min(9, Math.round(warm / 38))); if (held.size > 1 || (tn.always && held.size)) wn = Math.min(wn, held.size);
     const got = sample([...held.keys()], Math.min(wn, held.size), b), flow = got.length ? WARM_LOAD : FLOW, mv = [...got.sort((x, y) => flow.indexOf(x) - flow.indexOf(y)), ...(got.length < wn ? sample(FLOW, wn - got.length, b).sort((x, y) => FLOW.indexOf(x) - FLOW.indexOf(y)) : [])];
     const every = mv.length + lifts.length; b.blocks[w].detail = `${mv.length} easy ${mv.length > 1 ? 'moves' : 'move'}${got.length === mv.length ? ' with light weights' : ''}${lifts.length ? `, then ${several(lifts.length, 'light set')}` : ''}`;
     split(warm, mv.length).forEach((sec, i) => segs.push({ ...b.timed(BY_ID[mv[i]], sec, 'easy'), ...BARE, ...held.get(mv[i]), kind: 'warm', block: w, station: i + 1, stations: every }));
     lifts.forEach((s, i) => segs.push({ ...s, block: w, station: mv.length + i + 1, stations: every }));
   }
   function coolDown(all: number) {
-    const held = tn.coolLoad ? loaded(COOL_LOAD) : new Map<string, Partial<Segment>>(), lifts = tn.coolLoad ? lighter(all >= 150 ? 2 : 1, Math.min(all * 0.5, all - 30), tn.lightReps).map((s) => ({ ...s, kind: 'cool' as const })) : [], cool = all - lifts.reduce((a, s) => a + s.sec, 0);
+    const held = hold(COOL_LOAD, tn.coolLoad), lifts = tn.coolLoad || tn.always ? lighter(all >= 150 ? 2 : 1, Math.min(all * 0.5, all - 30), tn.lightReps).map((s) => ({ ...s, kind: 'cool' as const })) : [], cool = all - lifts.reduce((a, s) => a + s.sec, 0);
     const hit = new Set(work.flatMap((s) => (s.ex ? BY_ID[s.ex].muscles : []))), near = (l: string[]) => sample(l, l.length, b).sort((x, y) => Number(BY_ID[y].muscles.some((m) => hit.has(m))) - Number(BY_ID[x].muscles.some((m) => hit.has(m))));
     const order = [...near([...held.keys()]), ...near(CALM)];
-    let cn = Math.max(1, Math.min(6, order.length, Math.round(cool / 45))); if (held.size > 1) cn = Math.min(cn, held.size); // Fewer, longer stretches, so that each has its weight.
-    const c = b.block('Cool-down', `${lifts.length ? `${several(lifts.length, 'light set')}, then ` : ''}${several(cn, 'stretch', 'stretches')}${held.size >= cn ? ' with light weights' : ''}`, 'cool'), every = cn + lifts.length;
+    let cn = Math.max(1, Math.min(6, order.length, Math.round(cool / 45))); if (held.size > 1 || (tn.always && held.size)) cn = Math.min(cn, held.size); // Fewer, longer stretches, so that each has its weight.
+    const c = b.block('Cool-down', `${lifts.length ? `${several(lifts.length, 'light set')}, then ` : ''}${order.slice(0, cn).every((i) => BY_ID[i].hold) ? several(cn, 'stretch', 'stretches') : several(cn, 'easy move')}${held.size >= cn ? ' with light weights' : ''}`, 'cool'), every = cn + lifts.length;
     lifts.forEach((s, i) => segs.push({ ...s, block: c, station: i + 1, stations: every }));
     split(cool, cn).forEach((sec, i) => segs.push({ ...b.timed(BY_ID[order[i]], sec, 'easy'), ...BARE, ...held.get(order[i]), kind: 'cool', block: c, station: lifts.length + i + 1, stations: every }));
   }
@@ -619,10 +634,11 @@ export const swapNow = (w: Workout, i: number, r: Request, salt: number, seen: s
 /** Versions of the move `id` that this person can do now, the closest first. */
 export const versionsFor = (id: string, r: Request, way?: Way) => { const e = BY_ID[id], b = new Builder({ ...r, level: 3, avoid: [] }), root = rootOf(e), order: Way[] = ['easier', 'other', 'harder'], at = e.way ? order.indexOf(e.way) : 1; if (!way) return [root, ...familyOf(e)].filter((v) => v.id !== id && b.can(v)); const l = familyOf(e).filter((v) => v.id !== id && v.way === way && !!v.hold === !!root.hold && b.can(v)); return at !== 1 && order[at] !== way && b.can(root) ? [root, ...l] : l; };
 /** An easier or harder version of the move at `i`, from that set on. `n` counts the taps. */
-export const shiftNow = (w: Workout, i: number, r: Request, way: Way, n = 0): Workout => { const id = w.segments[i]?.ex; if (!id) return w; const l = versionsFor(id, r, way); return l.length ? swapExercise(w, id, r, 1, i, id, l[n % l.length]) : w; };
+export const shiftNow = (w: Workout, i: number, r: Request, way: Way, n = 0): Workout => { const id = w.segments[i]?.ex; if (!id) return w; const s = w.segments[i], keep = !!r.tune?.always && s.kind !== 'work' && s.weight !== undefined, l = versionsFor(id, keep && r.hand ? { ...r, sets: [...new Set([...r.sets, ...r.hand])] } : r, way).filter((v) => !keep || weighted(v)); return l.length ? swapExercise(w, id, r, 1, i, id, l[n % l.length]) : w; };
 /** Swap one exercise everywhere it appears for a similar one, or only from the segment at `from`. */
 export function swapExercise(w: Workout, id: string, r: Request, salt: number, from = 0, like = id, to?: Exercise): Workout {
-  if (r.hand && w.segments[from]?.kind !== 'work' && EASY.has(id)) r = { ...r, sets: [...r.sets, ...r.hand.filter((s) => !r.sets.includes(s))] };
+  const mine = w.segments.filter((s, k) => k >= from && s.ex === id), ending = mine.length > 0 && mine.every((s) => s.kind === 'warm' || s.kind === 'cool'), strict = !!r.tune?.always && r.focus !== 'mobility' && r.focus !== 'recovery' && mine.some((s) => s.kind !== 'work' && s.weight !== undefined);
+  if (r.hand && ((w.segments[from]?.kind !== 'work' && EASY.has(plainId(id))) || strict)) r = { ...r, sets: [...r.sets, ...r.hand.filter((s) => !r.sets.includes(s))] };
   if (r.onlyGear && !w.segments.some((s, k) => k >= from && s.ex === id && s.kind === 'work')) r = { ...r, onlyGear: false }; r = settled(r);
   const old = BY_ID[like], b = new Builder({ ...r, seed: (r.seed + salt * 7919) >>> 0, avoid: [...(r.avoid ?? []), ...new Set(w.segments.flatMap((s) => (s.ex ? [s.ex, plainId(s.ex)] : [])))], ...(to ? { avoid: [] } : {}) });
   b.block('', ''); const was = w.segments.find((s) => s.ex === id && s.tempo)?.tempo; if (was) b.tempo = was;
@@ -636,6 +652,9 @@ export function swapExercise(w: Workout, id: string, r: Request, salt: number, f
   const tests = from ? [(e: Exercise) => first(e) && e.pattern === old.pattern && near(e), (e: Exercise) => first(e) && near(e), (e: Exercise) => share(e) && near(e), first, share] : [...(aim.length && hits(old.muscles, aim) ? [(e: Exercise) => on(e) && near(e), on] : []), (e: Exercise) => e.pattern === old.pattern && near(e), (e: Exercise) => e.pattern === old.pattern, (e: Exercise) => e.muscles.some((m) => old.muscles.includes(m)), (e: Exercise) => e.tags.some((t) => old.tags.includes(t))];
   // A weighted stretch or warm-up move changes places with another weighted one.
   if (!to && EASY.has(id) && w.segments.some((s, k) => k >= from && s.ex === id && s.kind !== 'work' && s.weight !== undefined)) { const l = (COOL_LOAD.includes(id) ? COOL_LOAD : WARM_LOAD).map((x) => BY_ID[x]).filter((x) => x.id !== id && !b.r.avoid!.includes(x.id) && b.can(x) && lightly(b, x)).sort((x, y) => Number(share(y)) - Number(share(x))); if (l.length) to = l[0]; }
+  // With weights in every warm-up and cool-down move, only a move with a weight can take the place of one.
+  if (strict && ending && !to) { const l = [...weighed(b, mine[0].kind === 'cool' ? COOL_LOAD : WARM_LOAD, []).keys()].map((x) => BY_ID[x]).filter((x) => x.id !== id); if (!l.length) return w; to = l.find(share) ?? l[0]; }
+  if (strict && ending && !weighted(to!)) return w;
   const test = to ? undefined : tests.find(has); if (!to && !test) return w;
   const e = to ?? b.pick(test!);
   if (e.id === id) return w;
@@ -644,8 +663,9 @@ export function swapExercise(w: Workout, id: string, r: Request, salt: number, f
     if (s.ex !== id || at < from) return s;
     const keep = { kind: s.kind, block: s.block, round: s.round, rounds: s.rounds, station: s.station, stations: s.stations, note: s.note };
     if (s.kind !== 'work') {
-      const easy = s.weight !== undefined && EASY.has(e.id) && lightly(b, e); if (easy) return { ...b.timed(e, s.sec, 'easy'), ...BARE, ...easy, ...keep };
+      const easy = s.weight !== undefined && EASY.has(plainId(e.id)) && !!e.load && (lightly(b, e) ?? (strict && least(b, e))); if (easy) return { ...b.timed(e, s.sec, 'easy'), ...BARE, ...easy, ...keep };
       const c = s.weight === undefined ? null : chooseWeight(e, b.handy(e), r.level, 1, r.saved?.[e.id]), l = c && b.light(e, { v: c.weight, u: c.unit }, (r.tune ?? AUTO).light / 100, s.reps ?? 10, s.sec);
+      if (!l && strict && s.weight !== undefined) { const c = e.load ? least(b, e) : null; return c ? { ...b.timed(e, s.sec, 'easy'), ...BARE, ...c, ...keep } : s; }
       return l ? { ...l, ...keep, sec: s.sec } : { ...b.timed(e, s.sec, 'easy'), ...BARE, ...keep };
     }
     if (s.goal !== 'required' || e.hold) return { ...b.timed(e, s.sec, s.zone ?? 'push'), ...keep };

@@ -8,7 +8,7 @@ import { canTempo, code, NORMAL } from '../engine/tempo.ts';
 import { inUse, toolFor } from '../engine/weights.ts';
 import { get, keepCustom, request, set, setSettings, useStore } from '../store.ts';
 import { printThis } from './print.tsx';
-import { Lineup, Plate, Switch } from './build.tsx';
+import { AlwaysLight, Lineup, Plate, Switch } from './build.tsx';
 import { Thumb } from './coach.tsx';
 import { fmt, isTv, plural } from './env.ts';
 import { Icon } from './icons.tsx';
@@ -44,7 +44,7 @@ function Editor({ first, done, start, open }: { first: Custom; done(): void; sta
     <label class="field big" for="c-name">Workout name<input id="c-name" value={c.name} maxLength={60} onChange={(e) => put({ name: e.currentTarget.value.trim() || 'My workout' })} /></label>
     <h3>Type</h3><div class="chips" role="radiogroup" aria-label="Type">{(Object.keys(FOCUS) as Focus[]).map((f) => <button key={f} role="radio" aria-checked={c.focus === f} class={`chip ${c.focus === f ? 'on' : ''}`} onClick={() => put({ focus: f })}>{FOCUS[f].name}</button>)}</div><p class="note">The type sets the color and how your summaries count it.</p>
     <div class="phases"><Stepper id="c-warm" label="Warm-up" unit="min" v={c.warm} set={(warm) => put({ warm: Math.round(warm) })} min={0} max={30} /><Stepper id="c-cool" label="Cool-down" unit="min" v={c.cool} set={(cool) => put({ cool: Math.round(cool) })} min={0} max={30} /></div>
-    {(c.warm > 0 || c.cool > 0) && inUse(st.settings.gear.sets).length > 0 && <Switch id="c-light" on={t.warmLoad && t.coolLoad} set={(v) => setSettings({ tune: { ...t, warmLoad: v, coolLoad: v } })} label="Light weights in the warm-up and cool-down" />}
+    {(c.warm > 0 || c.cool > 0) && inUse(st.settings.gear.sets).length > 0 && <><Switch id="c-light" on={(t.warmLoad && t.coolLoad) || !!t.always} set={(v) => setSettings({ tune: { ...t, warmLoad: v, coolLoad: v, ...(v ? {} : { always: false }) } })} label="Light weights in the warm-up and cool-down" /><AlwaysLight /></>}
     {c.blocks.map((b, i) => <section class="cblock" key={i}><div class="cbhead"><label class="field" for={`b-${i}`}>Block {i + 1}<input id={`b-${i}`} value={b.name} maxLength={40} placeholder={b.moves.length > 1 ? 'Superset, circuit, finisher' : 'Name this block'} onChange={(e) => block(i, { name: e.currentTarget.value.trim() })} /></label>
         <div class="acts"><button class="ib" disabled={!i} aria-label={`Move block ${i + 1} up`} onClick={() => put({ blocks: shift(c.blocks, i, -1) })}><Icon n="up" s={20} /></button><button class="ib" disabled={i === c.blocks.length - 1} aria-label={`Move block ${i + 1} down`} onClick={() => put({ blocks: shift(c.blocks, i, 1) })}><Icon n="down" s={20} /></button><button class="ib" aria-label={`Copy block ${i + 1}`} disabled={c.blocks.length >= TOP.blocks} onClick={() => put({ blocks: [...c.blocks.slice(0, i + 1), structuredClone(b), ...c.blocks.slice(i + 1)] })}><Icon n="copy" s={20} /></button><button class="ib" aria-label={`Delete block ${i + 1}`} onClick={() => { setAt(''); put({ blocks: c.blocks.filter((_, k) => k !== i) }); }}><Icon n="close" s={20} /></button></div></div>
       <div class="phases"><Stepper id={`r-${i}`} label={b.moves.length > 1 ? 'Rounds' : 'Sets'} v={b.rounds} set={(v) => block(i, { rounds: Math.round(v) })} min={1} max={TOP.rounds} />
