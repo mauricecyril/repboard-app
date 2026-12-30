@@ -56,6 +56,14 @@ export function traits(e: Exercise): Traits {
   /* A version stands or lies as its move does, unless changing that is the point. */ if (!/~(seated|kneel|half-kneel|one-leg|split)$/.test(e.id)) Object.assign(t, KNOWN.get(e.of ?? e.id)); cache.set(e.id, t); return t;
 }
 
+const OFF = new Set(['gym', 'mach', 'hyper', 'ghd', 'rack', 'smith', 'bar', 'dips', 'rings']), DOWN = new Set('gym-crunch handstand wall-handstand handstand-pushup decline-pushup high-pike decline-lean'.split(' '));
+/** Done lying, sitting or kneeling on the floor, or with the hands on it. Lying on a bench, a ball or a machine does not count. */
+export function onFloor(e: Exercise): boolean {
+  if (DOWN.has(e.of ?? e.id)) return true; if (OFF.has(e.rig ?? '')) return false; const { at } = traits(e), low = Math.min(...e.frames.map((f) => f.p[1]));
+  if (at === 'back') return !e.seat && !(e.rig === 'ball' && !e.on); if (at === 'hands') return !e.seat && !(e.rig === 'straps' && !e.on);
+  return at === 'front' || at === 'side' || at === 'kneel' || at === 'floor' || (at === 'stand' && low < 0.25);
+}
+
 /* ---------- Which moves suit a body ---------- */
 /** What the user can do with a limb, on the scale of Ask. */
 const arm = (s: State, on: boolean, light: boolean): Ask => (s === 0 ? 3 : s === 1 ? 2 : s === 2 || s === 3 ? 0 : on && s === 4 && light ? 2 : 1), leg = (s: State, on: boolean): Ask => (s < 2 || (s > 3 && on) ? 3 : s > 3 ? 1 : 0);

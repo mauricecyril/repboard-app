@@ -1,6 +1,6 @@
 import { BY_ID, EXERCISES, familyOf, HITS, plainId, RIDES, rootOf, type Exercise, type Muscle, type Pattern, type Rig, type Seat, type Tag, type Way } from '../data/exercises.ts';
 import { cycle } from '../coach/pose.ts';
-import { ABLE, capOf, fit as fitTo, plain, sideText, type Able } from './able.ts';
+import { ABLE, capOf, fit as fitTo, onFloor, plain, sideText, type Able } from './able.ts';
 import { soften, type Ease } from './ease.ts';
 import { ache, kind, type Sore } from './joints.ts';
 import { canTempo, lighten, NORMAL, tempoOf, total as repTime, type Tempo } from './tempo.ts';
@@ -56,6 +56,7 @@ export interface Request {
   recent?: string[][]; /** Every hand weight the user has, for the light part of a warm-up or cool-down, whatever the main work uses. */ hand?: GearSet[]; saved?: Record<string, Lift>; /** What the user works toward. */ goals?: Record<string, Goal>; /** Scales suggested weights the user has not set. */ start?: number; avoid?: string[]; phase?: Phase; tune?: Tune;
   /** Sore joints to go easy on. */ sore?: Sore; /** Reps added to counted sets as the user gets stronger. */ extra?: Record<string, number>;
   /** What the user's body can do. */ able?: Able; /** Advanced calisthenics may appear. */ skills?: boolean; /** Gentler while ill or recovering. */ ease?: Ease; /** Every move counts as open, to check equipment alone. */ any?: boolean;
+  /** Leave out moves done on the floor. */ noFloor?: boolean; /** Every move of the main work uses weights, a machine or other equipment. `must` skips the check that there is enough of it. */ onlyGear?: boolean | 'must';
   /** Body parts to work. Replaces `area` when set. */
   parts?: Part[];
 }
@@ -163,23 +164,32 @@ const weighted = (e: Exercise) => !!e.db || !!e.station || !!e.bb || !!e.plates;
 /** Strap moves work on rings too. A machine station is checked through its weight stack. */
 const FIXED = new Set(['front', 'high', 'low', 'side', 'behind']);
 const rigOk = (e: Exercise, r: Request) => !e.rig || e.rig === 'gym' || e.rig === 'mach' || e.rig === 'cable' || e.rig === 'smith' || e.rig === 'wall' || (e.rig === 'bag' ? !!(r.bag || r.stand) && (e.on !== 'feet' || !!r.kicks) : e.rig === 'band' ? (e.band === 'knees' || e.band === 'ankles' ? r.loop : r.band && (r.anchor || !FIXED.has(e.band!))) : r[e.rig]) || (e.rig === 'straps' && r.rings);
+const BENCHES = new Set<Seat>(['bench', 'incline', 'decline']);
 const seatOk = (e: Exercise, r: Request) => !e.seat || e.seat.some((s) => r.seats.includes(s));
 /** Moves this person can be given at all: ones that suit their body, and advanced calisthenics only when asked for. Moves made for other bodies join recovery workouts. */
-const open = (e: Exercise, r: Request) => { if (r.any) return true; const a = r.able ?? ABLE, rec = r.focus === 'recovery'; if (e.skill) return plain(a) && (r.format === 'skills' || (!!r.skills && (r.focus === 'strength' || r.focus === 'abs'))); if (plain(a)) return !e.own || e.own.includes('all') || (rec && e.own.includes('rehab')); return !!fitTo(e, a); };
+const open = (e: Exercise, r: Request) => { if (r.any) return true; if (r.noFloor && onFloor(e)) return false; const a = r.able ?? ABLE, rec = r.focus === 'recovery'; if (e.skill) return plain(a) && (r.format === 'skills' || (!!r.skills && (r.focus === 'strength' || r.focus === 'abs'))); if (plain(a)) return !e.own || e.own.includes('all') || (rec && e.own.includes('rehab')); return !!fitTo(e, a); };
 const primary = (e: Exercise) => e.muscles[0];
 
 export class Builder {
   segs: Segment[] = []; blocks: Block[] = []; used = new Map<string, number>(); last?: Muscle;
   rand: () => number; readonly r: Request;
   /** Every move that this person can be given. */ readonly all: Exercise[]; private ids: Set<string>;
-  constructor(r: Request) { /* Easy movement needs at least a seat. */ if (r.focus === 'recovery' && !r.seats.length) r = { ...r, seats: ['chair'] }; if (r.recent) r = { ...r, recent: r.recent.map((l) => l.map(plainId)) }; this.r = r; this.rand = rng(r.seed); this.all = EXERCISES.filter((e) => open(e, r)); this.ids = new Set(this.all.map((e) => e.id)); this.settle(r); }
+  constructor(r: Request) { /* Easy movement needs at least a seat. */ if (r.focus === 'recovery' && !r.seats.length) r = { ...r, seats: ['chair'] }; if (r.recent) r = { ...r, recent: r.recent.map((l) => l.map(plainId)) }; this.r = r; this.rand = rng(r.seed); this.all = EXERCISES.filter((e) => open(e, r)); this.ids = new Set(this.all.map((e) => e.id)); this.geared = this.enough(); this.settle(r); }
+  /** Only moves with equipment. Off when the user asked for it but owns too little for this kind of workout. */ readonly geared: boolean;
+  private enough() {
+    const r = this.r; if (!r.onlyGear || r.any || r.focus === 'mobility' || r.focus === 'recovery') return false; if (r.onlyGear === 'must') return true;
+    const l = this.all.filter((e) => e.pattern !== 'mobility' && this.uses(e) && this.can(e)); return (r.focus === 'abs' ? l.filter((e) => e.tags.includes('core')) : r.focus === 'cardio' ? l.filter((e) => e.tags.includes('cardio') || e.tags.includes('hiit')) : l).length >= (r.focus === 'cardio' ? 1 : 3);
+  }
+  /** Needs equipment that the user has: a weight, a machine, a bench, a band, a bar and so on. Walls and chairs do not count. */
+  uses(e: Exercise) { return weighted(e) ? this.loadable(e) : (!!e.rig && e.rig !== 'wall') || !!e.seat?.some((s) => BENCHES.has(s) && this.r.seats.includes(s)); }
+  /** `can`, and with equipment when the user wants only that. */ suits(e: Exercise) { return this.can(e) && (!this.geared || this.uses(e)); }
   has(id: string) { return this.ids.has(id); }
   /** Done on both sides, and this person can do both. */
   two(e: Exercise) { return e.sides === 'each' && !(this.r.able && fitTo(e, this.r.able)?.side); }
   side(e: Exercise): Partial<Segment> { const t = this.r.able && sideText(e, this.r.able); return t ? { side: t } : {}; }
   get total() { return this.segs.reduce((a, s) => a + s.sec, 0); }
 
-  private ok(e: Exercise) { if (this.r.focus === 'tempo' && !e.hold && e.pattern !== 'mobility' && e.pattern !== 'cardio' && !canTempo(e)) return false; return !this.skip.has(e.rig) && !(this.r.level === 2 && e.level === 3 && this.rand() < 0.6) && this.can(e); }
+  private ok(e: Exercise) { if (this.geared && !this.uses(e)) return false; if (this.r.focus === 'tempo' && !e.hold && e.pattern !== 'mobility' && e.pattern !== 'cardio' && !canTempo(e)) return false; return !this.skip.has(e.rig) && !(this.r.level === 2 && e.level === 3 && this.rand() < 0.6) && this.can(e); }
   /** Cardio stays on one machine and one bag a workout, so nobody changes machines every minute. */
   private skip = new Set<Rig | undefined>();
   private settle(r: Request) {
@@ -210,6 +220,11 @@ export class Builder {
     let pool = this.all.filter((e) => this.ok(e) && filter(e));
     const own = this.r.cardioOn && pool.filter((e) => (this.r.cardioOn === 'box' ? HITS.has(e.rig) : e.rig === this.r.cardioOn)); if (own && own.length) pool = own;
     const bare = (e: Exercise) => !weighted(e) && (!e.seat || (!!e.own && seatOk(e, this.r))) && !e.rig && !((this.r.lowImpact || this.r.ease) && e.impact) && kind(e, this.r.sore);
+    if (!pool.length && this.geared) {
+      // Nothing with equipment does exactly this job, so the nearest lift or machine stands in.
+      const { focus, area, parts } = this.r, l = this.all.filter((e) => this.suits(e) && !this.skip.has(e.rig) && !e.hold && e.pattern !== 'mobility'), quick = focus === 'hiit' || focus === 'cardio' || focus === 'lean', tag = (e: Exercise) => e.tags.includes(quick ? 'hiit' : 'str');
+      const aim = (e: Exercise) => (parts?.length && AIMED.includes(focus) ? hits(e.muscles, parts) : areaOk(e, focus === 'strength' || focus === 'lean' || focus === 'tempo' ? area : 'full')); pool = [(e: Exercise) => aim(e) && tag(e), aim, tag, () => true].map((t) => l.filter(t)).find((x) => x.length) ?? [];
+    }
     if (!pool.length) pool = this.all.filter((e) => bare(e) && e.level === 1 && filter(e));
     if (!pool.length) pool = this.all.filter((e) => bare(e) && e.level === 1 && !e.impact && !e.hold && e.tags.includes('hiit'));
     // Several sore joints can rule out nearly everything, but marching and easy floor work remain.
@@ -242,7 +257,7 @@ export class Builder {
   vary(e: Exercise): Exercise {
     const r = this.r, often = r.vary ?? 0; if (!often || e.of || e.skill || r.any || this.tempo || ['tempo', 'recovery', 'mobility'].includes(r.focus)) return e;
     if (this.rand() > (often === 2 ? 0.7 : 0.3)) return e; const each = (x: Exercise) => x.sides === 'each';
-    const l = familyOf(e).filter((v) => v.auto && !!v.hold === !!e.hold && each(v) === each(e) && this.can(v) && (v.way !== 'harder' || (r.level > 1 && !r.ease)) && (v.way !== 'easier' || r.level < 3 || !!r.ease) && (!weighted(e) || weighted(v)) && (repSeconds(v) <= 7)); if (!l.length) return e;
+    const l = familyOf(e).filter((v) => v.auto && !!v.hold === !!e.hold && each(v) === each(e) && this.suits(v) && (v.way !== 'harder' || (r.level > 1 && !r.ease)) && (v.way !== 'easier' || r.level < 3 || !!r.ease) && (!weighted(e) || weighted(v)) && (repSeconds(v) <= 7)); if (!l.length) return e;
     const w = l.map((v) => (v.way === 'easier' ? (r.level === 1 || r.ease ? 3 : 0.4) : v.way === 'harder' ? r.level - 1 : 1.5)); let t = this.rand() * w.reduce((a, b) => a + b, 0), i = 0; while (i < l.length - 1 && (t -= w[i]) > 0) i++; return l[i];
   }
   many(n: number, order: Pattern[], tag: Tag | Tag[], opt: { loaded?: number } = {}) {
@@ -258,7 +273,7 @@ export class Builder {
   aimed(parts: Part[], tags: Tag[], loaded = 1.5) {
     const p = [parts[this.turn++ % parts.length]], fits = (e: Exercise) => e.pattern !== 'mobility' && !e.hold, tag = (e: Exercise) => e.tags.some((t) => tags.includes(t));
     const main = (e: Exercise) => fits(e) && hits(e.muscles, p), tests = [(e: Exercise) => main(e) && tag(e), main, (e: Exercise) => main(e) || (fits(e) && hits(e.also, p))];
-    const test = tests.find((t) => this.all.filter((e) => t(e) && this.can(e)).length >= 3) ?? tests[2];
+    const test = tests.find((t) => this.all.filter((e) => t(e) && this.suits(e)).length >= 3) ?? tests[2];
     return this.pick(test, { loaded });
   }
   weight(e: Exercise, factor: number): Partial<Segment> { const seat = e.seat?.find((s) => this.r.seats.includes(s)); return { ...this.load(e, factor), ...(seat ? { seat } : {}), ...this.side(e) }; }
@@ -504,7 +519,7 @@ function run(b: Builder, format: string, budget: number, CHANGE: number) {
     // Rotate bracing, flexion and rotation.
     const groups: ((e: Exercise) => boolean)[] = [(e) => !!e.hold || ['dead-bug', 'bird-dog', 'shoulder-tap', 'slow-climber', 'suitcase-march'].includes(e.id), (e) => e.muscles[0] === 'abs' && !e.hold, (e) => e.muscles.includes('obliques'), (e) => e.muscles[0] === 'lowerback' || e.pattern === 'hinge'];
     let g = Math.floor(b.rand() * 3);
-    b.many = (n) => Array.from({ length: n }, () => { const q = groups[g++ % groups.length]; return b.pick((e) => e.tags.includes('core') && e.pattern !== 'mobility' && q(e), { loaded: 1.5 }); });
+    b.many = (n) => Array.from({ length: n }, () => { const fits = (q: (e: Exercise) => boolean) => b.all.some((e) => e.tags.includes('core') && e.pattern !== 'mobility' && q(e) && b.suits(e)), next = groups[g++ % groups.length], q = !b.geared || fits(next) ? next : () => true; return b.pick((e) => e.tags.includes('core') && e.pattern !== 'mobility' && q(e), { loaded: 1.5 }); });
     intervals(['core'], ['core'], 'push'); finisher(['core'], ['core']);
   } else if (f === 'cardio') cardio();
   else if (f === 'recovery') recover();
@@ -554,7 +569,7 @@ function run(b: Builder, format: string, budget: number, CHANGE: number) {
   function practice() {
     const steps = new Set(['scap-pull', 'dead-hang', 'dip-support', 'pull-up', 'chin-up', 'dip', 'pike-pushup', 'archer-pushup', 'diamond-pushup', 'pistol-squat', 'hollow-hold', 'hanging-knee-raise', 'hanging-leg-raise', 'l-sit', 'decline-pushup', 'plank', 'lean-pushup', 'incline-pushup', 'pushup', 'cossack-squat', 'split-squat']), groups: Pattern[][] = [['pull'], ['push', 'press'], ['core'], ['squat', 'hinge', 'lunge']], rs = tn.setRest || even((r.minutes < 20 ? 60 : 90) * restMul); let g = 0;
     while (left() > 150 && g < 25) {
-      const p = groups[g % 4], ok = (e: Exercise) => (!!e.skill || steps.has(e.id)) && !e.seat?.includes('decline') && b.can(e), tries = [(e: Exercise) => !!e.skill && ok(e) && p.includes(e.pattern), (e: Exercise) => ok(e) && p.includes(e.pattern), (e: Exercise) => e.tags.includes('str') && !e.own && !weighted(e) && !e.rig && p.includes(e.pattern) && b.can(e), ok, (e: Exercise) => e.tags.includes('str') && !weighted(e) && b.can(e)];
+      const p = groups[g % 4], ok = (e: Exercise) => (!!e.skill || steps.has(e.id)) && !e.seat?.includes('decline') && b.suits(e), tries = [(e: Exercise) => !!e.skill && ok(e) && p.includes(e.pattern), (e: Exercise) => ok(e) && p.includes(e.pattern), (e: Exercise) => e.tags.includes('str') && !e.own && !weighted(e) && !e.rig && p.includes(e.pattern) && b.suits(e), ok, (e: Exercise) => e.tags.includes('str') && !weighted(e) && b.suits(e)];
       // Mostly skills, with a stepping stone now and then. A move comes back only when nothing new is left.
       if (r.level > 1 && g % 4 === 3) tries.shift(); const fresh = tries.find((t) => b.all.some((e) => t(e) && !b.used.has(e.id))), set = fresh ? (e: Exercise) => fresh(e) && !b.used.has(e.id) : tries.find((t) => b.all.some(t)) ?? (() => true);
       const e = b.pick(set); b.block('', ''); const s = b.counted(e, r.level === 1 ? 6 : 8, 'lift'), n = Math.max(1, Math.min(tn.sets || 4, Math.floor((left() - CHANGE + rs) / (s.sec + rs)))); b.blocks[b.blocks.length - 1] = { kind: 'main', name: `Skill ${++g}`, detail: `${several(n, 'set')}, ${rs} s rest` };
@@ -597,8 +612,10 @@ function run(b: Builder, format: string, budget: number, CHANGE: number) {
 }
 const rotate = <T,>(a: T[], n: number) => a.map((_, i) => a[(i + n) % a.length]);
 
+/** Settles the equipment question before the moves already in the workout are ruled out. */
+const settled = (r: Request): Request => (r.onlyGear === true ? { ...r, onlyGear: new Builder(r).geared && 'must' } : r);
 /** During a workout: another move for the same muscles, for the set at `i` and the later sets of that move. `seen` are moves already turned down, and `like` is the one that the workout had at first. */
-export const swapNow = (w: Workout, i: number, r: Request, salt: number, seen: string[] = [], like?: string): Workout => { const id = w.segments[i]?.ex; return id ? swapExercise(w, id, { ...r, avoid: [...(r.avoid ?? []), ...seen] }, salt, i, like) : w; };
+export const swapNow = (w: Workout, i: number, r: Request, salt: number, seen: string[] = [], like?: string): Workout => { const id = w.segments[i]?.ex; return id ? swapExercise(w, id, { ...settled(r), avoid: [...(r.avoid ?? []), ...seen] }, salt, i, like) : w; };
 /** Versions of the move `id` that this person can do now, the closest first. */
 export const versionsFor = (id: string, r: Request, way?: Way) => { const e = BY_ID[id], b = new Builder({ ...r, level: 3, avoid: [] }), root = rootOf(e), order: Way[] = ['easier', 'other', 'harder'], at = e.way ? order.indexOf(e.way) : 1; if (!way) return [root, ...familyOf(e)].filter((v) => v.id !== id && b.can(v)); const l = familyOf(e).filter((v) => v.id !== id && v.way === way && !!v.hold === !!root.hold && b.can(v)); return at !== 1 && order[at] !== way && b.can(root) ? [root, ...l] : l; };
 /** An easier or harder version of the move at `i`, from that set on. `n` counts the taps. */
@@ -606,11 +623,12 @@ export const shiftNow = (w: Workout, i: number, r: Request, way: Way, n = 0): Wo
 /** Swap one exercise everywhere it appears for a similar one, or only from the segment at `from`. */
 export function swapExercise(w: Workout, id: string, r: Request, salt: number, from = 0, like = id, to?: Exercise): Workout {
   if (r.hand && w.segments[from]?.kind !== 'work' && EASY.has(id)) r = { ...r, sets: [...r.sets, ...r.hand.filter((s) => !r.sets.includes(s))] };
+  if (r.onlyGear && !w.segments.some((s, k) => k >= from && s.ex === id && s.kind === 'work')) r = { ...r, onlyGear: false }; r = settled(r);
   const old = BY_ID[like], b = new Builder({ ...r, seed: (r.seed + salt * 7919) >>> 0, avoid: [...(r.avoid ?? []), ...new Set(w.segments.flatMap((s) => (s.ex ? [s.ex, plainId(s.ex)] : [])))], ...(to ? { avoid: [] } : {}) });
   b.block('', ''); const was = w.segments.find((s) => s.ex === id && s.tempo)?.tempo; if (was) b.tempo = was;
   const seg = w.segments.find((s) => s.ex === id)!;
   const near = (e: Exercise) => e.sides === 'each' === (old.sides === 'each') && !!e.hold === !!old.hold && e.tags.some((t) => old.tags.includes(t));
-  const has = (f: (e: Exercise) => boolean) => b.all.some((e) => !b.r.avoid!.includes(e.id) && f(e) && kind(e, r.sore) && seatOk(e, r) && rigOk(e, r) && (!e.impact || !r.lowImpact) && e.level <= r.level && (!weighted(e) || b.loadable(e)));
+  const has = (f: (e: Exercise) => boolean) => b.all.some((e) => !b.r.avoid!.includes(e.id) && f(e) && kind(e, r.sore) && seatOk(e, r) && rigOk(e, r) && (!e.impact || !r.lowImpact) && e.level <= r.level && (!weighted(e) || b.loadable(e)) && (!b.geared || b.uses(e)));
   const aim = AIMED.includes(r.focus) ? r.parts ?? [] : [], on = (e: Exercise) => e.pattern !== 'mobility' && hits(e.muscles, aim);
   const first = (e: Exercise) => e.muscles[0] === old.muscles[0] && e.pattern !== 'mobility' === (old.pattern !== 'mobility');
   const share = (e: Exercise) => (e.pattern !== 'mobility') === (old.pattern !== 'mobility') && e.muscles.some((m) => old.muscles.includes(m));

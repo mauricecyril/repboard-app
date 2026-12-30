@@ -12,7 +12,7 @@ import { AdvancedPage, setSkip } from './advanced.tsx';
 import { CoachSettings } from './cast.tsx';
 import { Coach, Thumb } from './coach.tsx';
 import { Icon } from './icons.tsx';
-import { Switch } from './build.tsx';
+import { MoveRules, Switch } from './build.tsx';
 import { isTv, plural } from './env.ts';
 import { Equipment } from './gear.tsx';
 import { ProfileList } from './profiles.tsx';
@@ -89,6 +89,7 @@ export function SettingsPage() {
     <DataSettings />
     <h2>Your level</h2><div class="goals three" role="radiogroup" aria-label="Level">{([[1, 'Beginner', 'New or returning'], [2, 'Intermediate', 'Training most weeks'], [3, 'Advanced', 'Years of training']] as [Level, string, string][]).map(([l, n, t]) => <button key={l} role="radio" aria-checked={s.level === l} class={s.level === l ? 'on' : ''} onClick={() => setSettings({ level: l })}><b>{n}</b><span>{t}</span></button>)}</div>
     <Switch id="skills" on={s.skills} set={(v) => setSettings({ skills: v })} label="Advanced calisthenics" sub="Muscle-ups, levers, planches, flags and handstands in Strength and Abs. The Calisthenics skills format always has them" />
+    <h2>Which moves</h2><p class="note">For workouts and plans. Workouts you build yourself keep the moves you chose.</p><MoveRules />
     <h2>Variety</h2><p class="note">Every move has easier, harder and different versions. Choose how often your workouts use them. During a workout, tap Easier or Harder to change the move on the spot.</p><div class="goals three" role="radiogroup" aria-label="Variety">{([[0, 'Standard moves', 'No versions'], [1, 'Some versions', 'About one move in four'], [2, 'Many versions', 'Most moves']] as [0 | 1 | 2, string, string][]).map(([v, n, t]) => <button key={v} role="radio" aria-checked={s.vary === v} class={s.vary === v ? 'on' : ''} onClick={() => setSettings({ vary: v })}><b>{n}</b><span>{t}</span></button>)}</div>
     <TipSettings />
     <BodyNeeds />

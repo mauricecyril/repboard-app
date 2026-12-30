@@ -15,8 +15,8 @@ android {
         applicationId = "app.repboard"
         minSdk = 24
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.13.1"
+        versionCode = 17
+        versionName = "1.14.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

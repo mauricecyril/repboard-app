@@ -17,6 +17,7 @@ A summary of every feature. Each heading links to its guide.
 - A new workout every time, with recent moves held back. Shuffle the whole session or swap one move.
 - Warm-up and cool-down that you can skip, keep bodyweight, or do with weights: easy weighted moves and light sets of the day's lifts.
 - No-jumping option.
+- No floor moves, and equipment only, for single workouts and plans.
 
 ## [During the workout](guide.md#during-the-workout)
 

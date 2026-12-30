@@ -21,6 +21,8 @@ Everything is on the **Workout** page.
 - **Format:** leave it on **Surprise me** or pick one.
 - **Sets, reps and timing:** open this to set your own numbers. **Auto** leaves a value to Repboard.
 - **Train with:** everything you own, or one kind of equipment for today.
+- **No floor moves:** leaves out everything done lying, sitting or kneeling on the floor, or with your hands on it, in warm-ups and stretches too. Bench, ball and machine moves stay.
+- **Equipment only:** every main move uses a weight, a machine, a bench, a band, a bar or other gear. Warm-ups and stretches can still use just your body. Both switches are also in **Settings, Which moves**, and they apply to plans and **Other move**.
 
 **The lineup** shows every move. Tap one to see it, or the arrows to swap it. **Shuffle** makes a new session. **Another day** books it in the journal. **Edit as a custom workout** opens it in [the editor](custom.md#build-your-own-workout).
 

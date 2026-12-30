@@ -3,7 +3,7 @@ import { plain } from '../engine/able.ts';
 import { SafetyNote } from './safety.tsx';
 import { useMemo, useState } from 'preact/hooks';
 import { BY_ID, nameOf } from '../data/exercises.ts';
-import { AIMED, AREAS, AUTO, FOCUS, FORMATS, generate, PARTS, swapExercise, type Area, type Focus, type Part, type Tune, type Workout } from '../engine/generate.ts';
+import { AIMED, AREAS, AUTO, Builder, FOCUS, FORMATS, generate, PARTS, swapExercise, type Area, type Focus, type Part, type Tune, type Workout } from '../engine/generate.ts';
 import { hasRide, inUse, isRide, ownedWeights, RIDE, setName, type GearSet, type Kit, type Ride, type Tool } from '../engine/weights.ts';
 import { request, setDraft, setSettings, useStore } from '../store.ts';
 import { figureFor } from '../coach/figure.ts';
@@ -45,8 +45,9 @@ export function Lineup({ w, onSwap, onOpen }: { w: Workout; onSwap?(id: string):
 export function Build({ start, open, settings, progress, day, added, custom }: { /** Opens this workout in the builder. */ custom(c: Custom): void; /** The day this workout is for, when it came from the journal. */ day?: string; added(date: string): void; start(w: Workout): void; open(id: string, tool?: Tool): void; settings(): void; progress(): void }) {
   const st = useStore(), { draft: d, settings: s } = st, [swaps, setSwaps] = useState<{ key: string; list: [string, number][] }>({ key: '', list: [] });
   const moves: Kit[] = d.focus === 'cardio' || d.focus === 'hiit' || d.focus === 'lean' ? (Object.keys(RIDE) as Ride[]).filter((k) => hasRide(s.gear, k) && !(k === 'rope' && s.lowImpact)) : [];
-  const have = (['db', 'kb', 'bb', 'gym'] as Kit[]).filter((k) => inUse(s.gear.sets, k).length), kit: Kit = d.kit === 'all' || d.kit === 'bw' || have.includes(d.kit) || moves.includes(d.kit) ? d.kit : 'all', req = { ...request(kit), ...d }, key = JSON.stringify([d, s.level, s.lowImpact, s.gear, s.tune, s.start, s.sore, s.able, s.ill, s.skills, st.extra, st.saved, st.goals, st.history.length]);
+  const have = (['db', 'kb', 'bb', 'gym'] as Kit[]).filter((k) => inUse(s.gear.sets, k).length), kit: Kit = d.kit === 'all' || d.kit === 'bw' || have.includes(d.kit) || moves.includes(d.kit) ? d.kit : 'all', req = { ...request(kit), ...d }, key = JSON.stringify([d, s.level, s.lowImpact, s.noFloor, s.onlyGear, s.gear, s.tune, s.start, s.sore, s.able, s.ill, s.skills, st.extra, st.saved, st.goals, st.history.length]);
   const w = useMemo(() => { let x = generate(req); if (swaps.key === key) for (const [id, n] of swaps.list) x = swapExercise(x, id, req, n); return x; }, [key, swaps]);
+  const calm = d.focus === 'mobility' || d.focus === 'recovery', geared = useMemo(() => s.onlyGear && new Builder(req).geared, [key]);
   const [when, setWhen] = useState(false);
   const main = w.segments.find((x) => x.kind === 'work' && x.ex) ?? w.segments.find((x) => x.ex)!, hero = BY_ID[main.ex!];
   const swap = (id: string) => setSwaps((p) => ({ key, list: [...(p.key === key ? p.list : []), [id, (p.key === key ? p.list.length : 0) + 1]] }));
@@ -76,6 +77,8 @@ export function Build({ start, open, settings, progress, day, added, custom }: {
       {have.length + moves.length ? <div class="chips">{KITS.filter(([k]) => k === 'all' || (k === 'bw' && have.length > 0) || moves.includes(k) || (have.length > 1 && have.includes(k))).map(([k, n]) => <button key={k} class={`chip ${kit === k ? 'on' : ''}`} aria-pressed={kit === k} onClick={() => setDraft({ kit: k })}>{n}</button>)}</div> : <p class="note">Bodyweight only. Add weights in Settings to lift.</p>}
       {kit !== 'bw' && have.length > 0 && <ul class="racked">{inUse(s.gear.sets, isRide(kit) ? 'all' : kit).map((x) => <li key={x.id}><b>{setName(x)}</b> {setRange(x)}</li>)}</ul>}
       <Switch id="low-impact" on={s.lowImpact} set={(v) => setSettings({ lowImpact: v })} label="No jumping" sub="Low impact, easier on joints and neighbours" />
+      <MoveRules bare={kit === 'bw'} />
+      {kit !== 'bw' && s.onlyGear && (calm ? <p class="note">Mobility and recovery workouts stay as they are.</p> : <p class="note going">{geared ? 'Warm-ups and stretches can still use just your body. You can skip them or add light weights above.' : 'You have too little equipment set up for this kind of workout, so it still uses bodyweight moves. Add more in Settings.'}</p>)}
       <h2>How do you feel?</h2><Feeling />
       {!plain(s.able) && <p class="note going">Only moves that suit your body, as you set it in Settings.</p>}{Object.values(s.sore).some(Boolean) && <p class="note going">Going easy on {soreText(s.sore)}.</p>}
       <button class="link" onClick={settings}>{st.weightsSet ? 'Change equipment, level, body and sore spots' : 'Tell Repboard what equipment you own'}</button>
@@ -100,5 +103,11 @@ function TunePanel({ focus }: { focus: Focus }) {
     {focus !== 'cardio' && row('sets', 'Sets of each exercise', [0, 2, 3, 4, 5])}{lift && row('reps', 'Reps in each lifting set', [0, 5, 8, 10, 12, 15])}{lift && row('setRest', 'Rest between lifting sets', [0, 30, 45, 60, 90, 120], ' s')}
     {timed && row('work', 'Work interval', [0, 20, 30, 40, 45, 50, 60], ' s')}{timed && row('rest', 'Rest interval', [0, 10, 15, 20, 30, 45], ' s')}{row('ready', 'Get-ready time', [5, 10, 20, 30], ' s')}
     <p class="note">These fit around your total time. Tabata, pyramid, every-minute and cardio formats keep their own intervals.</p><button class="btn" onClick={() => put({ sets: 0, reps: 0, setRest: 0, work: 0, rest: 0, ready: AUTO.ready })}>Back to automatic</button></details>;
+}
+/** Which moves workouts and plans may use. */
+export function MoveRules({ bare }: { /** Today is bodyweight only. */ bare?: boolean }) {
+  const s = useStore().settings;
+  return <><Switch id="no-floor" on={s.noFloor} set={(v) => setSettings({ noFloor: v })} label="No floor moves" sub="Nothing lying, sitting or kneeling on the floor, or with your hands on it" />
+    {!bare && <Switch id="only-gear" on={s.onlyGear} set={(v) => setSettings({ onlyGear: v })} label="Equipment only" sub="Every main move uses your weights, machines, bench or other gear" />}</>;
 }
 export const Switch = (p: { id: string; on: boolean; set(v: boolean): void; label: string; sub?: string }) => <label class="switch" for={p.id}><span><b>{p.label}</b>{p.sub && <small>{p.sub}</small>}</span><input id={p.id} type="checkbox" role="switch" checked={p.on} onChange={(e) => p.set(e.currentTarget.checked)} /><i /></label>;
