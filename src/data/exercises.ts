@@ -78,8 +78,10 @@ export type Add = typeof x;
 /** Dumbbell moves that work just as well with kettlebells. */
 const KB_OK = new Set('hip-thrust bench-press squeeze-press arnold-press front-raise high-pull renegade-row pullover shrug curl hammer-curl triceps-ext kickback skull-crusher curl-press man-maker russian-twist woodchop db-good-morning cross-curl incline-press incline-curl incline-row decline-press seated-press concentration-curl seated-calf upright-row rdl-row wt-punch wt-knee-curl wt-row-open wt-chest-hold wt-lat-hold wt-fold-hold alt-floor-press z-press wide-row underhand-row drag-curl alt-curl one-arm-ext wt-situp wt-dead-bug wt-crunch plank-drag seat-curl seat-hammer seat-row seat-ext seat-press-out seat-shrug seat-twist seat-chop kneel-press kneel-curl step-side-up step-squat step-split step-calf goblet-squat front-squat sumo-squat squat-press db-reverse-lunge split-squat bulgarian step-up rdl deadlift sl-rdl swing floor-press shoulder-press push-press row one-arm-row clean-press snatch sl-calf-raise sumo-calf-raise side-bend suitcase-march calf-raise goblet-lunge one-arm-press one-arm-thruster rack-squat rack-lunge suitcase-deadlift goblet-march overhead-march wt-march wt-twist wt-reach wt-bridge wt-lunge wt-step wt-squat-hold wt-hinge-hold wt-calf-hold wt-hip-hold wt-side-hold one-half-squat stagger-rdl walking-lunge split-pulse alt-row close-floor-press goblet-curl'.split(' '));
 const OVER: Hand = ['c', -0.03, 0.54, 0.03];
-const HIPS: Hand = ['c', 0.02, -0.4, 0.06];
+const HIPS: Hand = ['c', 0.05, -0.35, 0.05];
 const CLASP: Hand = ['c', -0.15, -0.12, 0.24];
+/** Hands behind the head: the wrists sit beside the back of the head and the palms rest on it. */
+const NAPE = { h: ['c', -0.05, 0.2, -0.09] as Hand, e: [1, 0.15, 0.1] as V3, a: [0, -1, 0] as V3 };
 const GUARD: Hand = ['c', -0.09, 0.06, 0.2];
 const EL_UP: V3 = [0.9, -0.5, 0.2];
 const breathe = (f: Frame, dy = 0.006) => [pose(f, 1.6, {}, 'Hold'), pose(f, 1.6, { p: [f.p[0], f.p[1] + dy, f.p[2]], n: [f.n[0] + 2, f.n[1], f.n[2]] }, 'Breathe')];
@@ -154,10 +156,10 @@ x('glute-bridge', 'Glute bridge', 'hinge', 'glutes', 'hamstrings abs', 'hiit war
 x('sl-bridge', 'Single-leg bridge', 'hinge', 'glutes', 'hamstrings abs', 'hiit core', { each: 1, lv: 2, cam: 100 }, [pose(SUP, 1, { fr: [-0.09, 0.62, 0.55, -50, 0], fl: [0.08, 0.07, 0.4] }, 'Lower'), pose(SUP, 1, { p: [0, 0.36, -0.09], r: [-122, 0, 0], n: [26, 0, 0], fl: [0.08, 0.07, 0.4], fr: [-0.09, 0.82, 0.58, -50, 0] }, 'Squeeze up')],
   'Keep both thighs level', 'Drive through the planted heel', 'Do not let your hips tip');
 x('hip-thrust', 'Dumbbell hip thrust', 'hinge', 'glutes', 'hamstrings', 'str', { db: 'goblet', load: 50, lv: 2, bench: [0, -0.62, 90], cam: 96 }, [
-  pose(SUP, 1.1, { p: [0, 0.17, -0.08], r: [-50, 0, 0], f: [0.15, 0.07, 0.36, 0, 8], h: ['w', 0.12, 0.31, 0.02], e: [0.8, -0.6, -0.2], a: [0, 0.3, -1] }, 'Lower'),
-  pose(SUP, 1.3, { p: [0, 0.5, -0.05], r: [-90, 0, 0], n: [30, 0, 0], f: [0.15, 0.07, 0.36, 0, 8], h: ['w', 0.12, 0.64, 0.02], e: [0.8, -0.6, -0.2], a: [0, 0.1, -1] }, 'Drive hips')],
+  pose(SUP, 1.1, { p: [0, 0.17, -0.08], r: [-50, 0, 0], f: [0.15, 0.07, 0.36, 0, 8], h: ['w', 0.12, 0.41, 0.0], e: [1, 0.1, -0.2], a: [0, 0.3, -1] }, 'Lower'),
+  pose(SUP, 1.3, { p: [0, 0.5, -0.05], r: [-90, 0, 0], n: [30, 0, 0], f: [0.15, 0.07, 0.36, 0, 8], h: ['w', 0.12, 0.72, -0.02], e: [1, 0.1, -0.2], a: [0, 0.1, -1] }, 'Drive hips')],
   'Rest your upper back on the bench', 'Hold the weight on your hips', 'Finish with your shins vertical');
-x('good-morning', 'Good morning', 'hinge', 'hamstrings', 'lowerback glutes', 'warm mob', { cam: 115 }, [pose(STAND, 1, { h: ['c', -0.03, 0.18, 0.02], e: [1, 0.1, -0.2] }, 'Stand tall'), pose(HINGE, 1.4, { r: [70, 0, 0], h: ['c', -0.03, 0.18, 0.02], e: [1, 0.1, -0.2] }, 'Hinge')],
+x('good-morning', 'Good morning', 'hinge', 'hamstrings', 'lowerback glutes', 'warm mob', { cam: 115 }, [pose(STAND, 1, { ...NAPE }, 'Stand tall'), pose(HINGE, 1.4, { r: [70, 0, 0], ...NAPE }, 'Hinge')],
   'Hands lightly behind your head', 'Push your hips back', 'Keep a long, flat back');
 
 /* ---------- Push ---------- */
@@ -317,7 +319,7 @@ x('lateral-shuffle', 'Lateral shuffle', 'cardio', 'quads glutes', 'calves', 'car
 x('knee-drive', 'Standing knee drive', 'cardio', 'abs quads', 'glutes', 'cardio hiit warm core', { each: 1, cam: 55 }, [
   pose(SPLIT, 0.5, { p: [0, 0.8, -0.02], r: [16, 0, 0], fl: [0.1, 0.07, 0.12, 0, 4], fr: [-0.1, 0.13, -0.52, 45, 0], h: ['c', -0.08, 0.48, 0.2], e: [1, 0, 0] }, 'Reach'), pose(STAND, 0.45, { p: [0, 0.91, 0.08], s: [14, 0, 0], fl: [0.1, 0.07, 0.12, 0, 4], fr: [-0.1, 0.66, 0.4, 10, 0], kr: [0, 0.6, 1], h: ['c', -0.02, -0.38, 0.32], e: [0.6, -0.8, 0] }, 'Knee up')],
   'Pull your hands down as your knee rises', 'Crunch at the top', 'Tap your foot back lightly');
-x('standing-crunch', 'Standing cross crunch', 'core', 'obliques abs', 'quads', 'cardio hiit core warm', { rpc: 2, cam: 25 }, alt(pose(STAND, 0.5, { h: ['c', -0.06, 0.16, 0.03], e: [1, 0.2, 0] }, 'Tall'), pose(STAND, 0.55, { s: [32, 34, 0], fl: [0.06, 0.62, 0.3, 10, -4], kl: [-0.2, 0.7, 1], h: ['c', -0.06, 0.16, 0.05], e: [0.8, 0, 0.5] }, 'Crunch')),
+x('standing-crunch', 'Standing cross crunch', 'core', 'obliques abs', 'quads', 'cardio hiit core warm', { rpc: 2, cam: 25 }, alt(pose(STAND, 0.5, { ...NAPE }, 'Tall'), pose(STAND, 0.55, { s: [32, 34, 0], fl: [0.06, 0.62, 0.3, 10, -4], kl: [-0.2, 0.7, 1], ...NAPE }, 'Crunch')),
   'Elbow to the opposite knee', 'Twist from your ribs', 'Stand tall between reps');
 
 /* ---------- Core ---------- */
@@ -330,9 +332,9 @@ x('side-plank', 'Side plank', 'core', 'obliques', 'abs shoulders glutes', 'core 
   'Elbow under your shoulder', 'Lift your hips high', 'Stack your shoulders');
 x('side-plank-dip', 'Side plank dip', 'core', 'obliques', 'abs', 'core hiit', { each: 1, lv: 2, cam: 12 }, [pose(SPL, 0.8, {}, 'Lift'), pose(SPL, 0.9, { p: [-0.05, 0.23, 0], r: [0, 0, 60] }, 'Dip')],
   'Drop your hip toward the floor', 'Lift higher than you started', 'Keep your chest open');
-x('crunch', 'Crunch', 'core', 'abs', '', 'core hiit', { cam: 70 }, [pose(SUP, 0.9, { h: ['c', -0.07, 0.17, 0.02], e: [1, 0.2, 0] }, 'Lower'), pose(SUP, 0.8, { s: [46, 0, 0], n: [8, 0, 0], h: ['c', -0.07, 0.17, 0.02], e: [1, 0.2, 0.1] }, 'Curl up')],
+x('crunch', 'Crunch', 'core', 'abs', '', 'core hiit', { cam: 70 }, [pose(SUP, 0.9, { ...NAPE }, 'Lower'), pose(SUP, 0.8, { s: [46, 0, 0], n: [8, 0, 0], ...NAPE }, 'Curl up')],
   'Curl your ribs toward your hips', 'Do not pull on your neck', 'Breathe out at the top');
-const BIC = { h: ['c', -0.07, 0.17, 0.02] as Hand, e: [1, 0.1, 0.2] as V3 };
+const BIC = NAPE;
 x('bicycle', 'Bicycle crunch', 'core', 'abs obliques', '', 'core hiit', { rpc: 2, cam: 65 }, alt(pose(SUP, 0.75, { ...BIC, s: [40, -26, 0], fl: [0.08, 0.42, 0.3, -30, 0], fr: [-0.08, 0.22, 0.82, -60, 0], kl: [0, 1, -0.5], kr: [0, 1, 0] }, 'Twist')),
   'Opposite elbow to opposite knee', 'Reach the other leg long', 'Slow and controlled beats fast');
 x('leg-raise', 'Leg raise', 'core', 'abs', '', 'core str', { lv: 2, cam: 74 }, [pose(SUPL, 1.4, { f: [0.05, 0.16, 0.84, -70, 0], h: ['w', 0.17, 0.05, 0.02], arc: true }, 'Lower'), pose(SUPL, 1, { f: [0.05, 0.95, 0.12, -150, 0], h: ['w', 0.17, 0.05, 0.02], k: [0, 0.3, -1], arc: true }, 'Raise')],
@@ -349,7 +351,7 @@ x('hollow-hold', 'Hollow hold', 'core', 'abs', 'quads', 'core str', { hold: 1, l
   'Lower back pressed to the floor', 'Shoulders and legs hover', 'Bend your knees to make it easier');
 x('russian-twist', 'Russian twist', 'core', 'obliques abs', '', 'core hiit str', { rpc: 2, db: 'goblet', load: 15, lv: 2, cam: 52 }, alt(pose(SIT, 0.75, { r: [-36, 0, 0], s: [16, 42, 0], n: [0, -20, 0], f: [0.09, 0.16, 0.5, -10, 0], h: ['c', -0.16, -0.3, 0.26], a: [0, 1, 0] }, 'Twist')),
   'Lean back with a long spine', 'Turn your ribs, not just your arms', 'Heels down to make it easier');
-x('situp', 'Sit-up', 'core', 'abs', '', 'core hiit', { cam: 70 }, [pose(SUP, 1.1, { h: ['c', -0.12, -0.12, 0.13], e: [0.9, -0.5, 0.3] }, 'Lower'), pose(SUP, 1, { p: [0, 0.12, 0], r: [-14, 0, 0], s: [30, 0, 0], h: ['c', -0.12, -0.12, 0.13], e: [0.9, -0.5, 0.3] }, 'Sit up')],
+x('situp', 'Sit-up', 'core', 'abs', '', 'core hiit', { cam: 70 }, [pose(SUP, 1.1, { h: ['c', -0.13, -0.08, 0.17], e: [1, -0.5, 0.1] }, 'Lower'), pose(SUP, 1, { p: [0, 0.12, 0], r: [-24, 0, 0], s: [30, 0, 0], h: ['c', -0.13, -0.08, 0.17], e: [1, -0.5, 0.1] }, 'Sit up')],
   'Roll up one bone at a time', 'Arms crossed on your chest', 'Lower with control');
 x('v-up', 'V-up', 'core', 'abs', 'quads', 'core hiit', { lv: 3, cam: 74 }, [pose(SUPL, 1, { f: [0.05, 0.14, 0.84, -60, 0], h: ['c', 0, 0.53, 0.06], e: [1, 0, 0], arc: true }, 'Lower'), pose(SUPL, 0.8, { r: [-52, 0, 0], s: [30, 0, 0], f: [0.05, 0.72, 0.58, -100, 0], h: ['s', -0.06, 0.16, 0.5], e: [1, 0, 0], arc: true }, 'Fold')],
   'Lift your arms and legs together', 'Reach for your toes', 'Lower slowly with control');
@@ -364,9 +366,9 @@ x('plank-hip-dip', 'Plank hip dip', 'core', 'obliques abs', 'shoulders', 'core h
 x('heel-tap', 'Heel tap', 'core', 'obliques', 'abs', 'core hiit', { rpc: 2, cam: 62 }, alt(pose(SUP, 0.7, { s: [26, 0, 22], hl: ['s', 0.05, -0.12, 0.5], hr: ['s', -0.08, -0.12, 0.44], e: [1, 0, 0] }, 'Tap')),
   'Shoulders stay off the floor', 'Crunch sideways to reach your heel', 'Keep your chin off your chest');
 x('woodchop', 'Dumbbell woodchop', 'core', 'obliques abs', 'shoulders glutes', 'core hiit str', { db: 'goblet', load: 18, lv: 2, each: 1, cam: 22 }, [
-  pose(STAND, 0.9, { f: [0.2, 0.07, 0, 0, 12], p: [0.02, 0.89, 0], s: [-4, 30, 0], hl: ['c', 0, 0.36, 0.36], hr: ['c', 0.33, 0.36, 0.3], e: [0.7, -0.4, 0] }, 'Reach up'), pose(SQUAT, 1, { f: [0.2, 0.07, 0, 0, 14], p: [-0.04, 0.6, -0.18], r: [34, -16, 0], s: [8, -36, 0], hl: ['c', -0.36, -0.36, 0.14], hr: ['c', -0.04, -0.4, 0.26], e: [0.7, -0.4, 0] }, 'Chop')],
+  pose(STAND, 0.9, { f: [0.2, 0.07, 0, 0, 12], p: [0.02, 0.89, 0], s: [-4, 30, 0], hl: ['c', 0, 0.36, 0.36], hr: ['c', 0.33, 0.36, 0.3], e: [0.7, -0.4, 0] }, 'Reach up'), pose(SQUAT, 1, { f: [0.2, 0.07, 0, 0, 14], p: [-0.04, 0.6, -0.18], r: [34, -16, 0], s: [8, -36, 0], hl: ['c', -0.34, -0.36, 0.26], hr: ['c', -0.02, -0.4, 0.32], e: [0.7, -0.4, 0] }, 'Chop')],
   'Turn from your hips and ribs', 'Arms stay long', 'Control the weight both ways');
-x('side-bend', 'Dumbbell side bend', 'core', 'obliques', '', 'core str', { db: 'one', load: 35, each: 1, cam: 8 }, [pose(STAND, 1, { hl: ['s', 0.09, -0.53, 0.02], hr: ['c', 0.05, 0.17, 0.0], er: [-1, 0.2, 0] }, 'Pull up'), pose(STAND, 1.4, { s: [0, 0, -28], hl: ['s', 0.04, -0.53, 0.02], hr: ['c', 0.05, 0.17, 0.0], er: [-1, 0.2, 0] }, 'Bend')],
+x('side-bend', 'Dumbbell side bend', 'core', 'obliques', '', 'core str', { db: 'one', load: 35, each: 1, cam: 8 }, [pose(STAND, 1, { hl: ['s', 0.09, -0.53, 0.02], hr: ['c', 0.05, 0.2, -0.09], er: [-1, 0.2, 0.1], ar: [0, -1, 0] }, 'Pull up'), pose(STAND, 1.4, { s: [0, 0, -28], hl: ['s', 0.04, -0.53, 0.02], hr: ['c', 0.05, 0.2, -0.09], er: [-1, 0.2, 0.1], ar: [0, -1, 0] }, 'Bend')],
   'Slide the weight down your leg', 'Bend sideways only, no twist', 'Pull back up with your waist');
 x('suitcase-march', 'Suitcase march', 'core', 'obliques abs', 'quads', 'core str hiit', { db: 'two', load: 35, rpc: 2, cam: 35 }, alt(pose(STAND, 0.6, HANG, 'Tall'), pose(STAND, 0.7, { ...HANG, fl: [0.1, 0.56, 0.28, 5, 0], kl: [0, 0.6, 1] }, 'March')),
   'Stand tall with heavy weights', 'Lift one knee without leaning', 'Move slowly');
@@ -396,13 +398,13 @@ x('childs-pose', 'Child’s pose', 'mobility', 'back lowerback', 'shoulders', 'm
   'Sit back toward your heels', 'Reach your arms long', 'Breathe into your lower back');
 x('cobra', 'Cobra stretch', 'mobility', 'abs', 'lowerback', 'mob', { hold: 1, cam: 72 }, breathe(pose(PLANK, 1, { p: [0, 0.12, -0.04], r: [62, 0, 0], s: [-48, 0, 0], n: [-10, 0, 0], h: ['w', 0.2, 0.045, 0.32], f: [0.09, 0.08, -0.87, 150, 0] })),
   'Hips stay on the floor', 'Lift through your chest', 'Shoulders away from your ears');
-x('quad-stretch', 'Standing quad stretch', 'mobility', 'quads', '', 'mob', { hold: 1, each: 1, cam: 62 }, breathe(pose(STAND, 1, { fr: [-0.11, 0.84, -0.2, 170, 0], kr: [0, -1, 0.3], hr: ['w', -0.14, 0.92, -0.2], er: [-0.6, 0, -1], hl: ['c', 0.4, -0.2, 0.15] })),
+x('quad-stretch', 'Standing quad stretch', 'mobility', 'quads', '', 'mob', { hold: 1, each: 1, cam: 62 }, breathe(pose(STAND, 1, { fr: [-0.11, 0.82, -0.25, 165, 0], kr: [0, -1, 0.3], hr: ['w', -0.15, 0.92, -0.26], er: [-0.6, 0, -1], hl: ['c', 0.4, -0.2, 0.15] })),
   'Pull your heel to your glute', 'Knees close together', 'Tuck your hips under');
-x('hamstring-stretch', 'Hamstring stretch', 'mobility', 'hamstrings', 'calves', 'mob', { hold: 1, each: 1, cam: 66 }, breathe(pose(HINGE, 1, { p: [0, 0.76, -0.24], r: [58, 0, 0], fl: [0.1, 0.07, 0.34, -22, 0], fr: [-0.12, 0.07, -0.16, 0, -8], h: ['c', 0, -0.42, 0.2], e: [0.8, 0, -0.6] })),
+x('hamstring-stretch', 'Hamstring stretch', 'mobility', 'hamstrings', 'calves', 'mob', { hold: 1, each: 1, cam: 66 }, breathe(pose(HINGE, 1, { p: [0, 0.76, -0.24], r: [58, 0, 0], fl: [0.1, 0.07, 0.34, -22, 0], fr: [-0.12, 0.07, -0.16, 0, -8], hl: ['c', 0.02, -0.34, 0.33], hr: ['c', -0.02, -0.34, 0.33], e: [1, 0, -0.4] })),
   'Front leg straight, toes up', 'Push your hips back', 'Keep your back long');
 x('hip-flexor', 'Hip flexor stretch', 'mobility', 'quads', 'glutes', 'mob', { hold: 1, each: 1, cam: 64 }, breathe(pose(LUNGE, 1, { p: [0, 0.45, 0.02], r: [-4, 0, 0], fl: [0.1, 0.07, 0.42, 0, 4], fr: [-0.1, 0.06, -0.52, 165, 0], kr: [0, -1, 0.5], hl: HIPS, el: [1, -0.2, -0.6], hr: ['c', 0.02, 0.52, 0], er: [-1, 0, 0] })),
   'Kneel with your hips tucked under', 'Shift forward slightly', 'Reach up on the kneeling side');
-x('figure-four', 'Figure-four stretch', 'mobility', 'glutes', '', 'mob', { hold: 1, each: 1, cam: 55 }, breathe(pose(SUP, 1, { fl: [0.02, 0.5, 0.26, -30, 0], fr: [0.16, 0.44, 0.2, -30, -60], kl: [0.1, 1, -0.4], kr: [-1, 0.6, 0.2], h: ['w', 0.12, 0.42, -0.02], e: [0.8, 0, -0.4] })),
+x('figure-four', 'Figure-four stretch', 'mobility', 'glutes', '', 'mob', { hold: 1, each: 1, cam: 55 }, breathe(pose(SUP, 1, { fl: [0.02, 0.5, 0.26, -30, 0], fr: [0.16, 0.44, 0.2, -30, -60], kl: [0.1, 1, -0.4], kr: [-1, 0.6, 0.2], hl: ['w', 0.2, 0.38, -0.02], hr: ['w', -0.09, 0.38, -0.02], e: [0.8, 0, -0.4] })),
   'Cross your ankle over your knee', 'Pull your leg toward you', 'Relax your shoulders');
 x('chest-opener', 'Chest opener', 'mobility', 'chest shoulders', '', 'mob', { hold: 1, cam: 35 }, breathe(pose(STAND, 1, { s: [-10, 0, 0], n: [-8, 0, 0], h: ['c', -0.02, -0.44, -0.27], e: [0.8, 0, -0.6] })),
   'Clasp your hands behind you', 'Lift your chest and squeeze your back', 'Keep breathing');
@@ -434,16 +436,16 @@ x('kb-clean-press', 'Kettlebell clean and press', 'full', 'shoulders glutes', 'b
   pose(STAND, 0.9, { ...W14, ...UP1, hr: FREE_R }, 'Press'), pose(STAND, 0.8, { ...W14, ...RACK1, hr: FREE_R }, 'To shoulder')],
   'Clean it, pause, then press', 'Squeeze your glutes as you press', 'Lower to your shoulder first');
 x('halo', 'Kettlebell halo', 'press', 'shoulders', 'abs triceps', 'str hiit', { db: 'goblet', kb: 'only', load: 15, cam: 24 }, [
-  pose(STAND, 0.8, { hl: ['c', -0.13, 0.12, 0.24], hr: ['c', 0.13, 0.12, 0.24], e: [1, -0.5, 0.2], a: [0, -1, 0] }, 'Front'), pose(STAND, 0.7, { hl: ['c', 0.06, 0.22, 0.06], hr: ['c', 0.26, 0.24, 0.16], el: [1, 0.1, 0], er: [-0.6, 0.6, 0.8], a: [0, -1, 0] }, 'Around'),
-  pose(STAND, 0.7, { hl: ['c', -0.14, 0.24, -0.17], hr: ['c', 0.14, 0.24, -0.17], e: [0.8, 0.9, 0.3], a: [0, -1, 0] }, 'Behind'), pose(STAND, 0.7, { hr: ['c', -0.06, 0.22, 0.06], hl: ['c', -0.26, 0.24, 0.16], er: [-1, 0.1, 0], el: [0.6, 0.6, 0.8], a: [0, -1, 0] }, 'Around')],
+  pose(STAND, 0.8, { hl: ['c', -0.13, 0.12, 0.24], hr: ['c', 0.13, 0.12, 0.24], e: [1, -0.5, 0.2], a: [0, -1, 0] }, 'Front'), pose(STAND, 0.7, { hl: ['c', 0.06, 0.26, 0.08], hr: ['c', 0.26, 0.27, 0.17], el: [1, 0.1, 0], er: [-0.6, 0.6, 0.8], a: [0, -1, 0] }, 'Around'),
+  pose(STAND, 0.7, { hl: ['c', -0.14, 0.26, -0.17], hr: ['c', 0.14, 0.26, -0.17], e: [0.8, 0.9, 0.3], a: [0, -1, 0] }, 'Behind'), pose(STAND, 0.7, { hr: ['c', -0.06, 0.26, 0.08], hl: ['c', -0.26, 0.27, 0.17], er: [-1, 0.1, 0], el: [0.6, 0.6, 0.8], a: [0, -1, 0] }, 'Around')],
   'Hold the handle upside down', 'Circle close around your head', 'Keep your ribs and hips still');
 x('windmill', 'Kettlebell windmill', 'core', 'obliques shoulders', 'hamstrings glutes', 'core str', { db: 'one', kb: 'only', load: 18, lv: 3, each: 1, cam: 12 }, [
   pose(STAND, 1.5, { ...UP1, fl: [0.22, 0.07, 0, 0, -20], fr: [-0.22, 0.07, 0, 0, -40], hr: ['s', -0.1, -0.52, 0.05] }, 'Stand tall'),
   pose(STAND, 2.2, { p: [0.12, 0.84, -0.06], r: [20, 14, 34], s: [14, 26, 24], n: [0, 40, -20], fl: [0.22, 0.07, 0, 0, -20], fr: [-0.22, 0.07, 0, 0, -40], hl: ['s', 0.03, 0.53, 0.02], el: [1, 0, 0], al: [-1, 0, 0], hr: ['s', 0.0, -0.53, 0.06] }, 'Fold')],
   'Keep your eyes on the weight', 'Push your hip out to the side', 'Slide your free hand down your leg');
 x('gorilla-row', 'Gorilla row', 'pull', 'back', 'biceps abs hamstrings', 'str hiit', { rpc: 2, db: 'two', kb: 'only', load: 35, lv: 2, cam: 40 }, alt(
-  pose(HINGE, 0.7, { p: [0, 0.62, -0.3], r: [72, 0, 0], n: [-20, 0, 0], f: [0.3, 0.07, 0, 0, 24], h: ['w', 0.13, 0.31, 0.16] }, 'Down'),
-  pose(HINGE, 0.8, { p: [0, 0.62, -0.3], r: [72, 0, 0], n: [-20, 0, 0], f: [0.3, 0.07, 0, 0, 24], h: ['w', 0.13, 0.31, 0.16], hl: ['c', 0.03, -0.25, 0.12], el: [0.2, -0.4, -1] }, 'Row')),
+  pose(HINGE, 0.7, { p: [0, 0.62, -0.3], r: [72, 0, 0], n: [-20, 0, 0], f: [0.3, 0.07, 0, 0, 24], k: [1, 0.2, 1], h: ['w', 0.11, 0.31, 0.16] }, 'Down'),
+  pose(HINGE, 0.8, { p: [0, 0.62, -0.3], r: [72, 0, 0], n: [-20, 0, 0], f: [0.3, 0.07, 0, 0, 24], k: [1, 0.2, 1], h: ['w', 0.11, 0.31, 0.16], hl: ['c', -0.01, -0.2, 0.14], el: [0.4, 0, -1] }, 'Row')),
   'Start with both weights on the floor', 'Push down on one as you row the other', 'Keep your back flat');
 const GU: Partial<Frame> = { al: [0, 1, 0] };
 x('get-up', 'Turkish get-up', 'full', 'shoulders abs', 'glutes quads obliques', 'str core', { db: 'one', kb: 'only', load: 18, lv: 3, each: 1, cam: 52 }, (() => {
@@ -609,7 +611,7 @@ x('gym-curl', 'Cable curl', 'arms', 'biceps', '', 'str hiit', gym('low', 40, { c
   'Palms up, elbows at your sides', 'Curl the bar to your chest', 'Lower until your arms are straight');
 x('gym-upright', 'Cable upright row', 'press', 'shoulders', 'biceps back', 'str', gym('low', 40, { lv: 2, cam: 40 }), [pose(FACE, 1.4, { h: ['c', -0.08, -0.51, 0.14], a: [-1, 0, 0] }, 'Lower'), pose(FACE, 1.1, { h: ['c', -0.06, -0.1, 0.2], e: [1, 0.4, 0.2], a: [-1, 0, 0] }, 'Pull')],
   'Start with the bar at your thighs', 'Lift your elbows out to the sides', 'Stop when your elbows reach your shoulders');
-x('gym-pullthrough', 'Cable pull-through', 'hinge', 'glutes hamstrings', 'lowerback', 'str', gym('low', 60, { cam: 72, back: 1 }), [pose(STAND, 1, { f: [0.2, 0.07, 0, 0, 14], h: ['s', -0.12, -0.52, 0.1] }, 'Hips through'), pose(HINGE, 1.7, { f: [0.2, 0.07, 0, 0, 14], p: [0, 0.8, -0.22], r: [68, 0, 0], h: ['s', -0.12, -0.42, -0.32] }, 'Hinge')],
+x('gym-pullthrough', 'Cable pull-through', 'hinge', 'glutes hamstrings', 'lowerback', 'str', gym('low', 60, { cam: 72, back: 1 }), [pose(STAND, 1, { f: [0.2, 0.07, 0, 0, 14], h: ['s', -0.12, -0.52, 0.1] }, 'Hips through'), pose(HINGE, 1.7, { f: [0.2, 0.07, 0, 0, 14], p: [0, 0.8, -0.22], r: [68, 0, 0], k: [0.5, 0, 1], h: ['s', -0.13, -0.5, -0.16] }, 'Hinge')],
   'Face away with the bar between your legs', 'Push your hips back', 'Drive your hips forward to stand');
 x('gym-kickback', 'Cable glute kickback', 'hinge', 'glutes', 'hamstrings lowerback', 'str hiit', gym('low', 20, { each: 1, cam: 66, on: 'L' }), [pose(STAND, 1.2, { r: [14, 0, 0], p: [-0.03, 0.9, -0.05], h: HIPS, e: [1, -0.2, -0.6], fr: [-0.07, 0.07, 0, 0, -4], fl: [0.09, 0.12, 0.08, 0, 0] }, 'Return'), pose(STAND, 1, { r: [24, 0, 0], p: [-0.03, 0.9, -0.06], h: HIPS, e: [1, -0.2, -0.6], fr: [-0.07, 0.07, 0, 0, -4], fl: [0.09, 0.3, -0.62, 40, 0] }, 'Kick back')],
   'Clip the strap around your ankle', 'Sweep your leg straight back', 'Squeeze your glute, not your lower back');
@@ -636,7 +638,7 @@ x('decline-situp', 'Decline sit-up', 'core', 'abs', 'quads', 'core str hiit', { 
   'Hook your feet under the pads', 'Curl up one bone at a time', 'Lower slowly and do not flop back');
 x('seated-press', 'Seated shoulder press', 'press', 'shoulders', 'triceps', 'str hiit', { db: 'two', load: 25, seat: 'bench chair stool', bench: [0, -0.02, 90], cam: 36 }, [pose(TALL, 1.1, { h: OVER, e: EL_UP, a: [-1, 0, 0] }, 'Press'), pose(TALL, 1.6, { h: ['c', 0.12, 0.08, 0.1], e: [0.8, -1, 0], a: [-1, 0, 0] }, 'Lower')],
   'Sit tall with both feet flat', 'Press without arching your back', 'Lower to ear height');
-x('concentration-curl', 'Concentration curl', 'arms', 'biceps', '', 'str', { db: 'one', load: 22, each: 1, seat: 'bench chair stool', bench: [0, -0.02, 90], cam: 24 }, [pose(TALL, 1.6, { f: [0.3, 0.07, 0.36, 0, 24], r: [40, 0, 0], hl: ['w', 0.17, 0.32, 0.36], el: [0.3, 0, -1], al: [0.4, 0.2, 1], hr: ['w', -0.24, 0.6, 0.3] }, 'Lower'), pose(TALL, 1.1, { f: [0.3, 0.07, 0.36, 0, 24], r: [40, 0, 0], hl: ['w', 0.1, 0.74, 0.44], el: [0.5, -1, 0], al: [1, 0.2, 0], hr: ['w', -0.24, 0.6, 0.3] }, 'Curl')],
+x('concentration-curl', 'Concentration curl', 'arms', 'biceps', '', 'str', { db: 'one', load: 22, each: 1, seat: 'bench chair stool', bench: [0, -0.02, 90], cam: 24 }, [pose(TALL, 1.6, { f: [0.3, 0.07, 0.36, 0, 24], r: [40, 0, 0], hl: ['w', 0.13, 0.34, 0.42], el: [0.3, 0, -1], al: [0.4, 0.2, 1], hr: ['w', -0.24, 0.6, 0.3] }, 'Lower'), pose(TALL, 1.1, { f: [0.3, 0.07, 0.36, 0, 24], r: [40, 0, 0], hl: ['w', 0.1, 0.74, 0.44], el: [0.5, -1, 0], al: [1, 0.2, 0], hr: ['w', -0.24, 0.6, 0.3] }, 'Curl')],
   'Rest your elbow inside your thigh', 'Curl without swinging', 'Squeeze at the top, then lower slowly');
 x('seated-calf', 'Seated calf raise', 'squat', 'calves', '', 'str hiit', { db: 'two', load: 35, seat: 'bench chair stool', bench: [0, -0.02, 90], cam: 62 }, [pose(TALL, 1.2, { f: [0.12, 0.07, 0.36, 0, 4], h: ['w', 0.12, 0.66, 0.28], e: [1, 0, -0.4], a: [-1, 0, 0] }, 'Lower'), pose(TALL, 1, { f: [0.12, 0.15, 0.34, 38, 4], h: ['w', 0.12, 0.735, 0.28], e: [1, 0, -0.4], a: [-1, 0, 0] }, 'Rise')],
   'Rest the weights just above your knees', 'Lift your heels as high as you can', 'Lower slowly for a full stretch');
@@ -959,7 +961,7 @@ x('tate-press', 'Elbows-out extension', 'arms', 'triceps', 'chest', 'str', { db:
   'Point your elbows out to the sides', 'Lower the weights to the middle of your chest', 'Straighten your arms without moving your elbows');
 x('one-arm-ext', 'One-arm overhead extension', 'arms', 'triceps', '', 'str', { each: 1, db: 'one', load: 12, cam: 108 }, [pose(STAND, 1.1, { hl: ['c', -0.04, 0.52, 0.03], el: [0.5, 0.3, 1], hr: HIPS, er: [-1, -0.2, -0.6], al: [0, 0, 1] }, 'Extend'), pose(STAND, 1.7, { hl: ['c', -0.1, 0.17, -0.13], el: [0.4, 1, 0.6], al: [0, 1, 0], hr: HIPS, er: [-1, -0.2, -0.6] }, 'Lower')],
   'Keep your elbow by your ear', 'Lower the weight behind your head', 'Only your forearm moves');
-x('wt-situp', 'Weighted sit-up', 'core', 'abs', 'quads', 'core str', { db: 'goblet', load: 15, lv: 2, cam: 70 }, [pose(SUP, 1.6, { h: ['c', -0.14, -0.12, 0.2], e: [0.6, -1, 0.2], a: [0, 1, 0] }, 'Lower'), pose(SUP, 1.1, { p: [0, 0.12, 0], r: [-14, 0, 0], s: [30, 0, 0], h: ['c', -0.14, -0.12, 0.2], e: [0.6, -1, 0.2], a: [0, 1, 0] }, 'Sit up')],
+x('wt-situp', 'Weighted sit-up', 'core', 'abs', 'quads', 'core str', { db: 'goblet', load: 15, lv: 2, cam: 70 }, [pose(SUP, 1.6, { h: ['c', -0.14, -0.05, 0.2], e: [1, -0.5, 0.2], a: [0, 1, 0] }, 'Lower'), pose(SUP, 1.1, { p: [0, 0.12, 0], r: [-24, 0, 0], s: [30, 0, 0], h: ['c', -0.14, -0.05, 0.2], e: [1, -0.5, 0.2], a: [0, 1, 0] }, 'Sit up')],
   'Hold the weight on your chest', 'Roll up one bone at a time', 'Lower slowly');
 x('wt-dead-bug', 'Weighted dead bug', 'core', 'abs', 'shoulders', 'core str', { rpc: 2, db: 'two', load: 8, lv: 2, cam: 66 }, alt(pose(DB, 1.1, {}, 'Return'), pose(DB, 1.5, { hl: ['c', 0.02, 0.5, 0.14], fr: [-0.08, 0.16, 0.84, -40, 0] }, 'Lower')),
   'Lower the opposite arm and leg', 'Keep your lower back on the floor', 'Breathe out as you reach');
@@ -995,9 +997,9 @@ x('bridge-walkout', 'Hamstring walkout', 'hinge', 'hamstrings', 'glutes abs', 's
   'Start at the top of a bridge', 'Walk your heels out in small steps', 'Do not let your hips drop');
 x('bridge-march', 'Bridge march', 'hinge', 'hamstrings glutes', 'abs', 'core hiit warm', { rpc: 2, cam: 86 }, alt(pose(SUP, 0.6, { p: [0, 0.37, -0.09], r: [-122, 0, 0], n: [26, 0, 0] }, 'Hold'), pose(SUP, 0.6, { p: [0, 0.36, -0.09], r: [-122, 0, 0], n: [26, 0, 0], fl: [0.1, 0.62, 0.32, -10, 0], kl: [0, 1, 0.2] }, 'Lift knee')),
   'Hold your hips high', 'Lift one knee at a time', 'Keep both hips level');
-x('sl-reach', 'Single-leg reach', 'hinge', 'hamstrings glutes', 'lowerback abs', 'hiit warm core', { each: 1, lv: 2, cam: 108 }, [pose(STAND, 1, { h: CLASP, fr: [-0.1, 0.14, -0.12, 30, 0] }, 'Stand tall'), pose(HINGE, 1.4, { p: [0.04, 0.88, -0.05], r: [76, 0, 0], h: ['c', 0, 0.53, 0.04], a: [0, 1, 0], fr: [-0.1, 0.86, -0.88, 90, 0], kr: [0, -1, 0] }, 'Reach')],
+x('sl-reach', 'Single-leg reach', 'hinge', 'hamstrings glutes', 'lowerback abs', 'hiit warm core', { each: 1, lv: 2, cam: 108 }, [pose(STAND, 1, { h: CLASP, fr: [-0.1, 0.14, -0.12, 30, 0] }, 'Stand tall'), pose(HINGE, 1.4, { p: [0.04, 0.88, -0.05], r: [76, 0, 0], h: ['c', 0.05, 0.52, 0.06], e: [1, 0, 0.3], a: [0, 1, 0], fr: [-0.1, 0.86, -0.88, 90, 0], kr: [0, -1, 0] }, 'Reach')],
   'Reach your hands and heel apart', 'Keep your hips square to the floor', 'Move slowly and look at one spot');
-x('heel-squeeze', 'Lying leg curl', 'hinge', 'hamstrings', 'glutes', 'core hiit warm', { cam: 76 }, [pose(PRONE, 1, { h: ['c', -0.1, 0.18, 0.02], e: [1, 0.2, 0] }, 'Reach'), pose(PRONE, 1.1, { h: ['c', -0.1, 0.18, 0.02], e: [1, 0.2, 0], f: [0.08, 0.49, -0.36, 80, 0] }, 'Curl')],
+x('heel-squeeze', 'Lying leg curl', 'hinge', 'hamstrings', 'glutes', 'core hiit warm', { cam: 76 }, [pose(PRONE, 1, { n: [-24, 0, 0], h: ['w', 0.1, 0.03, 0.7], e: [1, 0, -0.2], a: [0, 0, -1] }, 'Reach'), pose(PRONE, 1.1, { n: [-24, 0, 0], h: ['w', 0.1, 0.03, 0.7], e: [1, 0, -0.2], a: [0, 0, -1], f: [0.08, 0.49, -0.36, 80, 0] }, 'Curl')],
   'Lie on your front, knees together', 'Pull your heels toward your hips', 'Lower slowly as if held back');
 x('prone-y', 'Floor Y raise', 'pull', 'back shoulders', 'lowerback', 'core hiit warm', { cam: 40 }, [pose(PRONE, 0.9, { h: ['c', 0.24, 0.46, 0.08], a: [0, 1, 0] }, 'Lower'), pose(PRONE, 1.1, { s: [-14, 0, 0], h: ['c', 0.24, 0.46, -0.08], a: [0, 1, 0] }, 'Lift')],
   'Reach your arms out in a Y', 'Lift with your upper back', 'Keep your forehead near the floor');

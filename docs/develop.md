@@ -52,6 +52,7 @@ One web app does the work everywhere. Each shell exposes a small object, `window
 
 1. Add an `x(...)` entry to `src/data/exercises.ts`: id, name, pattern, muscles, helpers, tags, options, poses, three cues.
 2. Look at it in `scripts/pose-sheet.html` and run `scripts/check-poses.ts`, which lists hands and feet that cannot reach.
+   The coach moves hands and arms out of the body by itself (`src/coach/guard.ts`). `scripts/check-hands.ts` lists the moves where that is not enough, and `scripts/check-smooth.ts` the ones where it makes an arm jump. Change the pose in both cases.
 3. Rate it in `src/engine/joints.ts` if it loads a place that its pattern and muscles do not already show.
 4. Run `npm test` and `npm run moves`, which rewrites [moves.md](moves.md).
 

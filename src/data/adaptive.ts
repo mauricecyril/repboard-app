@@ -5,9 +5,11 @@ import { alt, KNEEL, pose, QUAD, STAND, SUP, type Spec } from './moves.ts';
 import type { Add } from './exercises.ts';
 
 const breathe = (f: Frame, a = 'Hold', b = 'Breathe') => [pose(f, 1.8, {}, a), pose(f, 1.8, { p: [f.p[0], f.p[1] + 0.006, f.p[2]], n: [f.n[0] + 2, f.n[1], f.n[2]] }, b)];
-export const LAP: Hand = ['c', -0.02, -0.4, 0.28], GUARD: Hand = ['c', -0.09, 0.06, 0.2], HIPS: Hand = ['c', 0.02, -0.4, 0.06], DOWN: Hand = ['s', 0.1, -0.5, 0.02], OVER: Hand = ['c', -0.03, 0.54, 0.03], CLASP: Hand = ['c', -0.15, -0.12, 0.24];
+export const LAP: Hand = ['c', -0.02, -0.4, 0.28], GUARD: Hand = ['c', -0.09, 0.06, 0.2], HIPS: Hand = ['c', 0.05, -0.35, 0.05], DOWN: Hand = ['s', 0.1, -0.5, 0.02], OVER: Hand = ['c', -0.03, 0.54, 0.03], CLASP: Hand = ['c', -0.15, -0.12, 0.24];
 const R = (h: Hand): Hand => [h[0], -h[1], h[2], h[3]];
 /** Sitting tall with the hands resting on the lap. */
+/** Hands holding the sides of the seat. */
+const SEATED = { h: ['w', 0.24, 0.57, 0.05] as Hand, e: [0.3, 0, -1] as V3, a: [0, 0, 1] as V3 };
 export const CH = pose(null, 1, { p: [0, 0.56, 0], r: [-2, 0, 0], f: [0.12, 0.07, 0.42, 0, 5], h: LAP, e: [0.6, -0.8, -0.4], a: [-1, 0, 0] });
 /** Anything to sit on, a wheelchair first. The legs stay still in all of these. */
 const S = { seat: 'wheel chair bench stool', bench: [0, -0.02, 90] as [number, number, number] };
@@ -78,7 +80,7 @@ export function adaptive(x: Add) {
     'Hands on the armrests, wheels or seat, brakes on', 'Push your hips off the seat', 'Lower with control and keep your shoulders down');
   x('seat-hinge', 'Seated bow', 'hinge', 'lowerback', 'glutes abs', 'core hiit warm', { ...S, own: 'sit', cam: 66 }, [pose(CH, 1.1, { h: ['c', -0.13, -0.06, 0.16], e: [0.6, -1, 0.2] }, 'Sit tall'), pose(CH, 1.5, { r: [44, 0, 0], n: [-12, 0, 0], h: ['c', -0.13, -0.06, 0.16], e: [0.6, -1, 0.2] }, 'Bow')],
     'Cross your arms on your chest', 'Fold forward from your hips with a flat back', 'Use your back to sit tall again');
-  x('knee-extension', 'Seated leg extension', 'squat', 'quads', '', 'str hiit warm core', { ...F, own: 'sit preg post amp weak rehab', each: 1, cam: 66 }, [pose(CH, 1.4, {}, 'Lower'), pose(CH, 1.1, { fl: [0.12, 0.5, 0.86, -70, 2], kl: [0, 1, 0.2] }, 'Straighten')],
+  x('knee-extension', 'Seated leg extension', 'squat', 'quads', '', 'str hiit warm core', { ...F, own: 'sit preg post amp weak rehab', each: 1, cam: 66 }, [pose(CH, 1.4, SEATED, 'Lower'), pose(CH, 1.1, { fl: [0.12, 0.5, 0.86, -70, 2], kl: [0, 1, 0.2], ...SEATED }, 'Straighten')],
     'Straighten one knee slowly', 'Pull your toes toward you at the top', 'Lower without letting it drop');
   x('seat-heel', 'Seated heel and toe raise', 'squat', 'calves', '', 'hiit warm str', { ...F, own: 'sit preg post amp weak rehab', cam: 62 }, [pose(CH, 0.9, { f: [0.12, 0.15, 0.4, 38, 4] }, 'Heels up'), pose(CH, 0.9, { f: [0.12, 0.075, 0.42, -26, 4] }, 'Toes up')],
     'Lift your heels, then your toes', 'Go through your whole range', 'It keeps blood moving in your legs');
@@ -94,7 +96,7 @@ export function adaptive(x: Add) {
     'Sit forward on the seat', 'Lean back until your abs switch on', 'Come back up without a swing');
   x('seat-twist', 'Seated weight twist', 'core', 'obliques', 'abs shoulders', 'core hiit str', { ...S, own: 'sit post', rpc: 2, db: 'goblet', load: 12, cam: 24 }, alt(pose(CH, 0.9, { s: [4, 34, 0], n: [0, -14, 0], h: ['c', -0.15, -0.14, 0.3], e: [0.6, -1, 0], a: [0, 1, 0] }, 'Twist')),
     'Hold the weight in front of your chest', 'Turn your ribs, keep your hips still', 'Move slowly from side to side');
-  x('seat-side', 'Seated side lean', 'core', 'obliques', 'lowerback', 'core hiit warm', { ...S, own: 'sit post amp weak', rpc: 2, cam: 8 }, alt(pose(CH, 1, { s: [0, 0, -30], n: [0, 0, 6], hl: ['c', 0.0, 0.2, 0.0], hr: ['s', -0.12, -0.48, 0.02], el: [1, 0.2, 0], er: [-0.4, 0, -1] }, 'Lean'), pose(CH, 0.8, { h: ['c', 0.1, -0.5, 0.02] }, 'Centre')),
+  x('seat-side', 'Seated side lean', 'core', 'obliques', 'lowerback', 'core hiit warm', { ...S, own: 'sit post amp weak', rpc: 2, cam: 8 }, alt(pose(CH, 1, { s: [0, 0, -30], n: [0, 0, 6], hl: ['c', 0.0, 0.2, -0.09], hr: ['s', -0.12, -0.48, 0.02], el: [1, 0.2, 0], er: [-0.4, 0, -1] }, 'Lean'), pose(CH, 0.8, { h: ['c', 0.1, -0.5, 0.02] }, 'Centre')),
     'Slide one hand down toward the floor', 'Lean straight to the side', 'Pull yourself back up with your waist');
   x('seat-knee', 'Seated knee tuck', 'core', 'abs', 'quads', 'core hiit', { ...F, own: 'sit rehab', cam: 64 }, [pose(CH, 1, { r: [-14, 0, 0], h: ['w', 0.24, 0.52, -0.08], e: [0.4, 0, -1], f: [0.08, 0.2, 0.62, -10, 0] }, 'Reach'), pose(CH, 0.9, { r: [-8, 0, 0], s: [14, 0, 0], h: ['w', 0.24, 0.52, -0.08], e: [0.4, 0, -1], f: [0.08, 0.42, 0.36, 10, 0], k: [0, 1, 0.6] }, 'Tuck')],
     'Hold the sides of the seat', 'Pull your knees toward your chest', 'Do not let your back round hard');
@@ -124,7 +126,7 @@ export function adaptive(x: Add) {
     'Start with both arms forward', 'Sweep one arm back and follow it with your eyes', 'Keep both hips on the seat');
   x('seat-reach-up', 'Seated tall reaches', 'mobility', 'back shoulders', 'obliques', 'warm mob', { ...S, own: 'sit preg post amp', rpc: 2, cam: 18 }, alt(pose(CH, 1, { s: [0, 0, -7], hl: ['c', -0.02, 0.54, 0.02], hr: ['c', -0.02, -0.4, 0.26], el: [1, 0, 0] }, 'Reach'), pose(CH, 0.7, {}, 'Centre')),
     'Reach one hand toward the ceiling', 'Grow taller through that side', 'Switch slowly');
-  x('seat-ham', 'Seated hamstring stretch', 'mobility', 'hamstrings', 'calves lowerback', 'mob cool', { ...F, own: 'sit preg post weak rehab', hold: 1, each: 1, cam: 66 }, breathe(pose(CH, 1, { r: [28, 0, 0], n: [-8, 0, 0], fl: [0.12, 0.08, 0.78, -24, 2], h: ['c', 0.0, -0.32, 0.34] })),
+  x('seat-ham', 'Seated hamstring stretch', 'mobility', 'hamstrings', 'calves lowerback', 'mob cool', { ...F, own: 'sit preg post weak rehab', hold: 1, each: 1, cam: 66 }, breathe(pose(CH, 1, { r: [28, 0, 0], n: [-8, 0, 0], fl: [0.12, 0.08, 0.78, -24, 2], hl: ['w', 0.13, 0.6, 0.3], hr: ['w', -0.13, 0.7, 0.28] })),
     'Straighten one leg, heel on the floor', 'Lean forward from your hips', 'Keep your back long');
   x('seat-four', 'Seated figure four', 'mobility', 'glutes', '', 'mob cool', { ...F, own: 'sit preg post rehab', hold: 1, each: 1, cam: 34 }, breathe(pose(CH, 1, { r: [18, 0, 0], fl: [-0.12, 0.64, 0.38, 0, -50, 30], kl: [1, 0.2, 0.4], hl: ['w', 0.36, 0.66, 0.26], hr: ['w', -0.12, 0.7, 0.34] })),
     'Rest one ankle on the other knee', 'Lean forward a little', 'Breathe and let your hip soften');
@@ -237,12 +239,12 @@ export function adaptive(x: Add) {
     'Clasp your hands and reach toward the floor', 'Lean until your nose is over your knees', 'It trains the start of standing up');
 
   /* ---------- Limb loss ---------- */
-  const PR = pose(null, 1, { p: [0, 0.1, 0], r: [90, 0, 0], n: [-6, 0, 0], f: [0.09, 0.1, -0.85, 155, 0], h: ['c', -0.1, 0.18, 0.02], e: [1, 0.2, 0], k: [0, -1, 0], a: [0, 1, 0] });
+  const PR = pose(null, 1, { p: [0, 0.1, 0], r: [90, 0, 0], n: [-24, 0, 0], f: [0.09, 0.1, -0.85, 155, 0], h: ['w', 0.1, 0.03, 0.7], e: [1, 0, -0.2], k: [0, -1, 0], a: [0, 0, -1] });
   x('prone-lift', 'Lying back leg raise', 'hinge', 'glutes hamstrings', 'lowerback', 'core hiit warm str', { own: 'amp rehab', each: 1, cam: 68 }, [pose(PR, 1.2, {}, 'Lower'), pose(PR, 1.1, { fl: [0.1, 0.34, -0.82, 130, 0] }, 'Lift')],
     'Lie on your front, head on your hands', 'Lift one leg, keeping your hip down', 'It keeps the front of your hip long');
   x('prone-rest', 'Lying hip stretch', 'mobility', 'quads', 'glutes', 'mob cool', { own: 'amp', hold: 1, cam: 64 }, breathe(PR),
     'Lie flat on your front', 'Let your hips sink into the floor', 'It helps after a day of sitting');
-  x('hug-press', 'Knee hug hip stretch', 'mobility', 'glutes quads', 'lowerback', 'mob cool', { own: 'amp weak rehab', hold: 1, each: 1, cam: 74 }, breathe(pose(SUP, 1, { fr: [-0.1, 0.42, 0.24, 20, 0], kr: [0, 1, -0.6], fl: [0.1, 0.09, 0.84, -80, 0], h: ['w', 0.02, 0.44, 0.06], e: [1, 0, 0] })),
+  x('hug-press', 'Knee hug hip stretch', 'mobility', 'glutes quads', 'lowerback', 'mob cool', { own: 'amp weak rehab', hold: 1, each: 1, cam: 74 }, breathe(pose(SUP, 1, { s: [12, 0, 0], fr: [-0.1, 0.44, 0.08, 20, 0], kr: [0, 1, -0.6], fl: [0.1, 0.09, 0.84, -80, 0], hl: ['w', 0.01, 0.42, -0.06], hr: ['w', -0.21, 0.42, -0.06], e: [1, 0, 0] })),
     'Hug one knee to your chest', 'Press the other leg flat to the floor', 'Feel the front of that hip open');
   x('roll-bridge', 'Straight-leg press bridge', 'hinge', 'glutes hamstrings', 'lowerback', 'core hiit str', { own: 'amp', cam: 98 }, [pose(SUP, 1.2, { f: [0.1, 0.14, 0.84, -80, 0], k: [0, 1, 0] }, 'Lower'), pose(SUP, 1.1, { p: [0, 0.2, 0], r: [-98, 0, 0], n: [8, 0, 0], f: [0.1, 0.14, 0.84, -80, 0], k: [0, 1, 0] }, 'Press')],
     'Rest your legs on a firm roll or cushion', 'Press down through your thighs to lift your hips', 'Works with a full or a shorter leg');

@@ -6,7 +6,7 @@ A backup is one UTF-8 JSON file. Any tool can read it, and every version of Repb
 {
   "format": "repboard-backup",
   "version": 2,
-  "app": "1.13.0",
+  "app": "1.13.1",
   "exported": "2026-12-29T15:00:00.000Z",
   "kind": "full",
   "profiles": [ { "name": "Sam", "ids": ["k3v9…"], "named": 0, "active": true, "data": { }, "stamps": { } } ],

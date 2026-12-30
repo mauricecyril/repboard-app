@@ -3,6 +3,7 @@ import { BackSide, BufferGeometry, Color, DataTexture, DoubleSide, Group, Matrix
 import { makeBody, type Body } from './body.ts';
 import { COLORS, GLOWS, HAIR_COLORS, SKINS, type Outfit, type Spec, type Style } from './figure.ts';
 import { classicMaterial, makeClassic } from './classic.ts';
+import { measure, type Shape } from './touch.ts';
 import { makeHair } from './hair.ts';
 import type { Muscle } from '../data/exercises.ts';
 
@@ -126,6 +127,9 @@ export class Model extends Group {
   }
   /** How far each hand is closed, 0 to 1. */
   hold(l: number, r: number) { this.grip.set(l, r); }
+  /** The body's size and form at rest, for keeping hands out of it. */
+  get shape(): Shape { if (!this.form) { const a = this.body.geo.attributes, part = a.part?.array, p = a.position.array; this.form = measure(p, a.skinIndex.array, a.skinWeight.array, (i) => (part ? part[i] === 0 : p[i * 3 + 1] > 0.09)); } return this.form; }
+  private form?: Shape;
   ratio(v: number) { this.dpr.value = v; }
   setLevels(l: Partial<Record<Muscle, number>>) { this.hotNow = l; this.body.setLevels(l); }
   get levels() { return this.hotNow; }

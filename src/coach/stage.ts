@@ -4,10 +4,11 @@ import {
   PerspectiveCamera, PlaneGeometry, Quaternion, Matrix4, Scene, SphereGeometry, TorusGeometry, ShadowMaterial, Skeleton, Vector3, WebGLRenderer,
 } from 'three';
 import { Aids } from './aids.ts';
+import { guardFor } from './guard.ts';
 import { ABLE, adapt, fit, type Able, type Fit } from '../engine/able.ts';
 import { decode, encode, type Figure } from './figure.ts';
 import { Model } from './model.ts';
-import { cycle, mirrorFrame, poseAt, Solved, type Frame } from './pose.ts';
+import { cycle, mirrorFrame, poseAt, Solved, type Frame, type Guard } from './pose.ts';
 import { BandRig, BeltRig, Bike, Dome, Gym, HackRig, HyperRig, Pivot, RackRig, makeBarbell, Rope, Roller, StepRig, Wall, makeBar, makeDips, makeSeats, poleOnly, shadow, Straps, tube } from './rigs.ts';
 import { BoxRig, CableRig, CardioRig, MachineRig, SmithRig } from './machines.ts';
 import { BONES, REST } from './skeleton.ts';
@@ -34,7 +35,7 @@ export class Stage {
   private rigs = { bar: makeBar(), dips: makeDips(), straps: new Straps(), gym: new Gym(), bike: new Bike(), rope: new Rope(), roller: new Roller(), rack: new RackRig(), land: new Pivot(), belt: new BeltRig(), hack: new HackRig(), hyper: new HyperRig(), dome: new Dome(), band: new BandRig(), cable: new CableRig(), smith: new SmithRig(), mach: new MachineRig(), cardio: new CardioRig(), box: new BoxRig(), step: new StepRig(), wall: new Wall() };
   private barbell = makeBarbell();
   private solved = new Solved();
-  private frames: Frame[] = []; private last: { mirrored?: boolean; weighted?: boolean; seat?: Seat } = {};
+  private frames: Frame[] = []; private guard?: Guard; private last: { mirrored?: boolean; weighted?: boolean; seat?: Seat } = {};
   private ex?: Exercise;
   private mirrored = false;
   private centre = new Vector3(0, 0.9, 0);
@@ -76,7 +77,7 @@ export class Stage {
     if (use?.side) opts = { ...opts, mirrored: use.side === 'R' }; this.uses = use || { al: true, ar: true, ll: true, lr: true };
     this.ex = ex; this.mirrored = !!opts.mirrored; const turned = opts.mirrored ? ex.frames.map(mirrorFrame) : ex.frames;
     this.frames = this.able ? adapt(turned, ex, this.able, this.uses) : turned;
-    this.model.setLevels(Object.fromEntries([...ex.also.map((m) => [m, 0.42]), ...ex.muscles.map((m) => [m, 1])])); this.grip = holding(ex, weighted);
+    this.model.setLevels(Object.fromEntries([...ex.also.map((m) => [m, 0.42]), ...ex.muscles.map((m) => [m, 1])])); this.grip = holding(ex, weighted); this.guard = guardFor(ex, this.model.shape, this.grip, this.mirrored, this.frames);
     this.bells[0].visible = weighted && !!ex.db; this.bells[1].visible = weighted && ex.db === 'two'; if (ex.db === 'two' && this.able) { const [a, b] = this.mirrored ? [this.uses.ar, this.uses.al] : [this.uses.al, this.uses.ar]; if (!a) this.bells[0].visible = false; if (!b) this.bells[1].visible = false; }
     this.bench.visible = !!ex.seat; const seat = opts.seat && ex.seat?.includes(opts.seat) ? opts.seat : ex.seat?.includes('chair') && ex.seat[0] === 'wheel' && !this.able?.chair ? 'chair' : ex.seat?.[0];
     for (const k of Object.keys(this.seats) as Seat[]) this.seats[k].visible = k === seat;
@@ -89,10 +90,10 @@ export class Stage {
     const R = this.rigs; R.rack.visible = ex.rig === 'rack'; R.land.visible = ex.rig === 'land'; R.belt.visible = ex.rig === 'belt'; R.hack.visible = ex.rig === 'hack'; R.hyper.visible = ex.rig === 'hyper' || ex.rig === 'ghd'; R.dome.visible = ex.rig === 'dome'; R.band.visible = ex.rig === 'band'; R.step.visible = ex.rig === 'step'; R.wall.visible = ex.rig === 'wall'; this.barbell.visible = !!ex.bb;
     if (R.rack.visible) R.rack.set(ex); if (R.land.visible) R.land.set(ex, this.mirrored); if (R.hack.visible) R.hack.set(ex); if (R.hyper.visible) R.hyper.set(ex, weighted); if (R.dome.visible) R.dome.set(ex, this.mirrored); if (R.step.visible) R.step.set(ex, this.mirrored); if (R.wall.visible) R.wall.set(ex); if (R.band.visible) R.band.set(ex, this.mirrored, { L: this.uses.al, R: this.uses.ar });
     if (this.rigs.straps.visible) this.rigs.straps.set(ex, ex.rig === 'rings' || this.opt.tool === 'rings', this.mirrored);
-    if (ex.rig === 'gym') { this.rigs.gym.set(ex, this.mirrored); this.rigs.gym.follow(poseAt(this.frames, 0, this.solved).solved, true); }
+    if (ex.rig === 'gym') { this.rigs.gym.set(ex, this.mirrored); this.rigs.gym.follow(poseAt(this.frames, 0, this.solved, this.guard).solved, true); }
     R.cable.visible = ex.rig === 'cable'; R.smith.visible = ex.rig === 'smith'; R.mach.visible = ex.rig === 'mach'; R.cardio.visible = RIDES.has(ex.rig) && ex.rig !== 'bike'; R.box.visible = HITS.has(ex.rig);
-    const first = () => poseAt(this.frames, 0, this.solved).solved; if (R.cable.visible) R.cable.set(ex, this.mirrored); if (R.smith.visible) R.smith.set(ex, first()); if (R.mach.visible) R.mach.set(ex, this.mirrored); if (R.cardio.visible) R.cardio.set(ex); if (R.box.visible) R.box.set(ex, this.opt.tool === 'stand');
-    if (R.cable.visible || R.mach.visible) { const c = cycle(this.frames); for (let i = 0; i < 8; i++) (R.cable.visible ? R.cable : R.mach).follow(poseAt(this.frames, (i / 8) * c, this.solved).solved); }
+    const first = () => poseAt(this.frames, 0, this.solved, this.guard).solved; if (R.cable.visible) R.cable.set(ex, this.mirrored); if (R.smith.visible) R.smith.set(ex, first()); if (R.mach.visible) R.mach.set(ex, this.mirrored); if (R.cardio.visible) R.cardio.set(ex); if (R.box.visible) R.box.set(ex, this.opt.tool === 'stand');
+    if (R.cable.visible || R.mach.visible) { const c = cycle(this.frames); for (let i = 0; i < 8; i++) (R.cable.visible ? R.cable : R.mach).follow(poseAt(this.frames, (i / 8) * c, this.solved, this.guard).solved); }
     if (ex.benchAt) {
       const s = opts.mirrored ? -1 : 1;
       this.bench.position.set(ex.benchAt.x * s, 0, ex.benchAt.z); this.bench.rotation.y = (ex.benchAt.rot * Math.PI) / 180;
@@ -100,7 +101,7 @@ export class Stage {
     // Frame the whole movement once, so the camera never jumps mid-rep.
     const lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9), c = cycle(this.frames);
     for (let i = 0; i < 16; i++) {
-      const s = poseAt(this.frames, (i / 16) * c, this.solved).solved;
+      const s = poseAt(this.frames, (i / 16) * c, this.solved, this.guard).solved;
       for (const b of BONES) { const p = s.pos[b], pad = b === 'head' ? 0.24 : b.startsWith('hand') ? (weighted && ex.db ? (this.opt.tool === 'kb' ? 0.25 : 0.2) : 0.13) : b.startsWith('foot') ? 0.12 : 0.1; lo.min(p.clone().subScalar(pad)); hi.max(p.clone().addScalar(pad)); }
     }
     lo.y = Math.min(0, lo.y); hi.y = Math.max(hi.y, 0.7);
@@ -160,7 +161,7 @@ export class Stage {
   /** Draws the exercise at `sec` into its movement. Returns the phase being performed. */
   draw(sec: number, orbit = 0) {
     if (!this.ex) return null;
-    const { solved: s, to, q } = poseAt(this.frames, sec, this.solved);
+    const { solved: s, to, q } = poseAt(this.frames, sec, this.solved, this.guard);
     BONES.forEach((b, i) => { this.bones[i].position.copy(s.pos[b]); this.bones[i].quaternion.copy(s.quat[b]); });
     this.aids.follow(s);
     // Palms open on the floor and rest half closed when empty. One weight in one hand leaves the other free.
