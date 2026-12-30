@@ -1,5 +1,5 @@
 import { BY_ID, nameOf, type Exercise } from '../data/exercises.ts';
-import { chooseWeight, inLb, inUse, loads, setsFor, step, toolFor, type Lift } from '../engine/weights.ts';
+import { bounded, chooseWeight, inLb, inUse, loads, setsFor, step, toolFor, type Lift } from '../engine/weights.ts';
 import { get, set, setSettings, useStore } from '../store.ts';
 import { best, type Entry } from '../engine/log.ts';
 import { BulkWeights } from './bulk.tsx';
@@ -10,7 +10,7 @@ const drop = <T,>(o: Record<string, T>, id: string) => { const n = { ...o }; del
 export const setStart = (id: string, l?: Lift) => { const s = get(); set({ saved: l ? { ...s.saved, [id]: l } : drop(s.saved, id), streak: { ...s.streak, [id]: 0 } }); };
 export const setGoal = (id: string, p: Goal) => { const s = get(), g = { ...s.goals[id], ...p }; if (!g.v) { delete g.v; delete g.u; } if (!g.r) delete g.r; set({ goals: g.v || g.r ? { ...s.goals, [id]: g } : drop(s.goals, id) }); };
 /** What the next workout would use. */
-export function nowUsing(e: Exercise): Lift | null { const s = get(), c = chooseWeight(e, inUse(s.settings.gear.sets), s.settings.level, s.saved[e.id] ? 1 : s.settings.start, s.saved[e.id]); return c && { v: c.weight, u: c.unit }; }
+export function nowUsing(e: Exercise): Lift | null { const s = get(), all = inUse(s.settings.gear.sets), at = (sets: typeof all) => chooseWeight(e, sets, s.settings.level, s.saved[e.id] ? 1 : s.settings.start, s.saved[e.id]), c = at(bounded(all, s.settings.tune.least)) ?? at(all); return c && { v: c.weight, u: c.unit }; }
 export const each = (e: Exercise) => (e.db === 'two' ? ' each' : e.plates ? ' of plates' : '');
 /** "Target: 185 lb, 8 reps" */
 export const goalLine = (g?: Goal) => (g ? `Target: ${[g.v && `${g.v} ${g.u ?? 'lb'}`, g.r && `${g.r} reps`].filter(Boolean).join(', ')}` : '');

@@ -21,6 +21,7 @@ Everything is on the **Workout** page.
 - **Format:** leave it on **Surprise me** or pick one.
 - **Sets, reps and timing:** open this to set your own numbers. **Auto** leaves a value to Repboard.
 - **Train with:** everything you own, or one kind of equipment for today.
+- **Minimum weight for main moves:** main moves use at least this much, and light warm-up and cool-down weights stay below it. If your equipment has nothing in that range, the closest weight you own is used. Moves that would be too heavy at the minimum, such as side raises, are left out. The minimum waits while you are ill or recovering.
 - **No floor moves:** leaves out everything done lying, sitting or kneeling on the floor, or with your hands on it, in warm-ups and stretches too. Bench, ball and machine moves stay.
 - **Equipment only:** every main move uses a weight, a machine, a bench, a band, a bar or other gear. Warm-ups and stretches can still use just your body. Both switches are also in **Settings, Which moves**, and they apply to plans and **Other move**.
 

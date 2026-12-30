@@ -76,6 +76,7 @@ export function Build({ start, open, settings, progress, day, added, custom }: {
       <h2>Train with</h2>
       {have.length + moves.length ? <div class="chips">{KITS.filter(([k]) => k === 'all' || (k === 'bw' && have.length > 0) || moves.includes(k) || (have.length > 1 && have.includes(k))).map(([k, n]) => <button key={k} class={`chip ${kit === k ? 'on' : ''}`} aria-pressed={kit === k} onClick={() => setDraft({ kit: k })}>{n}</button>)}</div> : <p class="note">Bodyweight only. Add weights in Settings to lift.</p>}
       {kit !== 'bw' && have.length > 0 && <ul class="racked">{inUse(s.gear.sets, isRide(kit) ? 'all' : kit).map((x) => <li key={x.id}><b>{setName(x)}</b> {setRange(x)}</li>)}</ul>}
+      {kit !== 'bw' && have.length > 0 && <LeastWeight />}
       <Switch id="low-impact" on={s.lowImpact} set={(v) => setSettings({ lowImpact: v })} label="No jumping" sub="Low impact, easier on joints and neighbours" />
       <MoveRules bare={kit === 'bw'} />
       {kit !== 'bw' && s.onlyGear && (calm ? <p class="note">Mobility and recovery workouts stay as they are.</p> : <p class="note going">{geared ? 'Warm-ups and stretches can still use just your body. You can skip them or add light weights above.' : 'You have too little equipment set up for this kind of workout, so it still uses bodyweight moves. Add more in Settings.'}</p>)}
@@ -110,6 +111,13 @@ function TunePanel({ focus }: { focus: Focus }) {
     {focus !== 'cardio' && row('sets', 'Sets of each exercise', [0, 2, 3, 4, 5])}{lift && row('reps', 'Reps in each lifting set', [0, 5, 8, 10, 12, 15])}{lift && row('setRest', 'Rest between lifting sets', [0, 30, 45, 60, 90, 120], ' s')}
     {timed && row('work', 'Work interval', [0, 20, 30, 40, 45, 50, 60], ' s')}{timed && row('rest', 'Rest interval', [0, 10, 15, 20, 30, 45], ' s')}{row('ready', 'Get-ready time', [5, 10, 20, 30], ' s')}
     <p class="note">These fit around your total time. Tabata, pyramid, every-minute and cardio formats keep their own intervals.</p><button class="btn" onClick={() => put({ sets: 0, reps: 0, setRest: 0, work: 0, rest: 0, ready: AUTO.ready })}>Back to automatic</button></details>;
+}
+/** The lightest weight for main moves. Warm-up and cool-down weights stay below it. */
+export function LeastWeight() {
+  const { tune: t, gear, ill } = useStore().settings, u = t.least?.u ?? inUse(gear.sets)[0]?.unit ?? 'lb', put = (v: number) => setSettings({ tune: { ...t, least: v > 0 ? { v: Math.min(500, Math.round(v * 10) / 10), u } : undefined } }), list = u === 'kg' ? [4, 6, 8, 10, 12, 15] : [10, 15, 20, 25, 30, 40], v = t.least?.v ?? 0;
+  return <fieldset class="least"><legend>Minimum weight for main moves</legend><div class="chips"><button class={`chip ${v ? '' : 'on'}`} aria-pressed={!v} onClick={() => put(0)}>None</button>{list.map((x) => <button key={x} class={`chip ${v === x ? 'on' : ''}`} aria-pressed={v === x} onClick={() => put(x)}>{x} {u}</button>)}
+    <label class={`chip own ${v && !list.includes(v) ? 'on' : ''}`}><input id="least" type="number" inputMode="decimal" min="1" max="500" step="any" placeholder="Other" aria-label={`Minimum weight, ${u}`} value={v && !list.includes(v) ? v : ''} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} onChange={(e) => { const n = parseFloat(e.currentTarget.value); if (n > 0) put(n); else if (v && !list.includes(v)) put(0); }} /> {u}</label></div>
+    <p class="note">{v ? `Main moves use ${v} ${u} or more, and light warm-up and cool-down weights stay below ${v} ${u}. If your equipment has nothing in that range, the closest weight you own is used. Moves that are safe only with less weight are left out.${ill.now === 'well' ? '' : ' The minimum waits while you are ill or recovering.'}` : 'Repboard picks each weight for the move and your level.'}</p></fieldset>;
 }
 /** Which moves workouts and plans may use. */
 export function MoveRules({ bare }: { /** Today is bodyweight only. */ bare?: boolean }) {

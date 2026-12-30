@@ -12,6 +12,8 @@ export interface GearSet {
   id: string; kind: SetKind; model: string; unit: Unit; min: number; max: number; step: number;
   /** Weights taken out by hand, for example a setting the user does not have. */
   removed: number[];
+  /** While a workout is made: use nothing lighter than `from`, or only what is lighter than `under`. Both in pounds, never saved. */
+  from?: number; under?: number;
   /** For adjustable weights the user sets up: even steps from `min` to `max`, the exact settings in `list`, or a handle of `min` with the plates in `list`. Steps when left out. */
   by?: By;
   /** What the user calls it. */
@@ -178,6 +180,14 @@ const LEVEL = { 1: 0.55, 2: 1, 3: 1.35 } as const;
 /** Sets that can load this exercise: the right kind of weight, and two of them when both hands need one. */
 export const setsFor = (ex: Exercise, sets: GearSet[]) => (ex.bb || ex.plates ? sets.filter(isBarbell) : ex.station ? sets.filter((s) => isStack(s) && s.stations?.includes(ex.station!)) : ex.db ? sets.filter((s) => !isStack(s) && !isBarbell(s) && (KINDS[s.kind].tool === 'kb' ? !!ex.kb : ex.kb !== 'only') && (ex.db !== 'two' || s.pair)) : []);
 
+/** The same sets, for main moves from a minimum up, or for light work below it. */
+export const bounded = (sets: GearSet[], min: Lift | undefined, light = false): GearSet[] => sets.map((s) => { const { from: _, under: __, ...own } = s, v = min && min.v > 0 ? inLb(min.v, min.u) - 1e-6 : 0; return v ? { ...own, ...(light ? { under: v } : { from: v }) } : s.from || s.under ? own : s; });
+/** The sets and weights this exercise can use. When nothing owned is inside the bounds, the closest weight owned stands in. */
+export function within(ex: Exercise, sets: GearSet[]): { s: GearSet; own: number[] }[] {
+  const all = setsFor(ex, sets).map((s) => ({ s, own: loads(ex, s) })); if (!all.some(({ s }) => s.from || s.under)) return all;
+  const l = all.map(({ s, own }) => ({ s, own: own.filter((v) => (!s.from || inLb(v, s.unit) >= s.from) && (!s.under || inLb(v, s.unit) < s.under)) })).filter((x) => x.own.length); if (l.length) return l;
+  const light = all.some(({ s }) => s.under), one = all.flatMap(({ s, own }) => (own.length ? [{ s, own: [own[light ? 0 : own.length - 1]] }] : [])).sort((a, b) => (inLb(a.own[0], a.s.unit) - inLb(b.own[0], b.s.unit)) * (light ? 1 : -1)); return one.slice(0, 1);
+}
 export interface Choice { weight: number; unit: Unit; tool: Tool; atMax: boolean; /** Plates to put on. */ plates?: string }
 /**
  * Chooses the owned weight closest to the target without overshooting it by much, across everything the user owns.
@@ -188,8 +198,8 @@ export function chooseWeight(ex: Exercise, sets: GearSet[], level: Level, factor
   if (!ex.load) return null;
   const target = (saved ? inLb(saved.v, saved.u) : ex.load * LEVEL[level]) * factor;
   let best: (Choice & { off: number }) | null = null;
-  for (const s of setsFor(ex, sets)) {
-    const own = loads(ex, s), lb = (v: number) => inLb(v, s.unit), tool = ex.plates ? 'plates' : KINDS[s.kind].tool;
+  for (const { s, own } of within(ex, sets)) {
+    const lb = (v: number) => inLb(v, s.unit), tool = ex.plates ? 'plates' : KINDS[s.kind].tool;
     if (!own.length || lb(own[0]) > target * 1.7) continue;
     let w = own[0]; for (const v of own) if (lb(v) <= target * (saved || isBarbell(s) ? 1.01 : 1.08)) w = v;
     // Swings feel right with a kettlebell, so it wins unless a dumbbell fits far better.
@@ -201,7 +211,7 @@ export function chooseWeight(ex: Exercise, sets: GearSet[], level: Level, factor
 }
 /** The lightest weight the user owns that this exercise can use, however heavy it is. */
 export function lightest(ex: Exercise, sets: GearSet[]): Choice | null {
-  const l = setsFor(ex, sets).flatMap((s) => { const w = loads(ex, s)[0]; return w === undefined ? [] : [{ weight: w, unit: s.unit, tool: ex.plates ? 'plates' as const : KINDS[s.kind].tool, atMax: false, ...(isBarbell(s) || isPlated(s) ? { plates: plateText(ex, s, w) } : {}) }]; });
+  const l = within(ex, sets).flatMap(({ s, own }) => { const w = own[0]; return w === undefined ? [] : [{ weight: w, unit: s.unit, tool: ex.plates ? 'plates' as const : KINDS[s.kind].tool, atMax: false, ...(isBarbell(s) || isPlated(s) ? { plates: plateText(ex, s, w) } : {}) }]; });
   return l.length ? l.reduce((a, b) => (inLb(b.weight, b.unit) < inLb(a.weight, a.unit) ? b : a)) : null;
 }
 /** The closest weight the user owns to the one asked for. */

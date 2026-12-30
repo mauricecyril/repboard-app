@@ -49,7 +49,7 @@ export function buildCustom(c: Custom, req: Omit<Request, 'focus' | 'area' | 'mi
     // The first set keeps the typed weight as it is. Later ones move to the closest weight the user owns.
     const pick = own ? chooseWeight(e, r.sets, r.level, by, own) : null;
     if (own) { const near = pick && Math.abs(inLb(pick.weight, pick.unit) / (inLb(own.v, own.u) * by) - 1) < (by === 1 ? 0.001 : r.ease ? 0.6 : 0.15); return near ? { ...pick, atMax: undefined, ...at } : { weight: Math.round(own.v * by * 2) / 2, unit: own.u, tool: pick?.tool ?? (e.bb ? 'bb' : e.plates ? 'plates' : e.station ? 'stack' : e.kb === 'only' ? 'kb' : 'db'), ...at }; }
-    const saved = r.saved?.[e.id], ch = chooseWeight(e, r.sets, r.level, by * (t ? lighten(t) : 1) * (saved ? 1 : r.start ?? 1), saved) ?? chooseWeight(e, r.sets, r.level, saved ? 1 : r.start ?? 1, saved);
+    const saved = r.saved?.[e.id], ch = chooseWeight(e, b.r.sets, r.level, by * (t ? lighten(t) : 1) * (saved ? 1 : r.start ?? 1), saved) ?? chooseWeight(e, b.r.sets, r.level, saved ? 1 : r.start ?? 1, saved);
     return { ...(ch ? { ...ch, atMax: undefined } : e.db || e.bb ? { tool: e.bb ? 'bb' as const : e.kb === 'only' ? 'kb' as const : 'db' as const } : {}), ...at };
   };
   for (const [bi, x] of list.entries()) {
